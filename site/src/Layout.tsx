@@ -55,7 +55,7 @@ export function Hero({ dark }: { readonly dark: boolean }): JSX.Element {
             Fude is a brush the visitor draws with, InkFlick and Nijimi follow the pointer, and SenkoHanabi burns down as a load
             runs. React is the only dependency.
           </p>
-          <Code>npm install github:tengubyte/sumi#v0.13.0</Code>
+          <Code>npm install github:tengubyte/sumi#v0.14.0</Code>
           <p className="more">
             <Link to={DOCS.path}>Read the docs</Link>, <Link to={LIST.path}>see every effect</Link> or{" "}
             <Link to={SHOWCASE.path}>see them build two made-up sites</Link>
