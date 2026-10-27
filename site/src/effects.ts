@@ -1,10 +1,11 @@
-export type Group = "brush" | "water" | "image" | "scene";
+export type Group = "brush" | "water" | "image" | "scene" | "pointer";
 
 export const GROUPS: readonly (readonly [Group, string])[] = [
   ["brush", "Brush"],
   ["water", "Water"],
   ["image", "Image and page"],
   ["scene", "Scene"],
+  ["pointer", "Pointer and loading"],
 ];
 
 export interface Effect {
@@ -38,11 +39,15 @@ export const EFFECTS: readonly Effect[] = [
   { slug: "kasumi", name: "Kasumi", group: "image", anchors: ["kasumi"] },
   { slug: "sansui", name: "Sansui", group: "scene", anchors: ["sansui"] },
   { slug: "shibori", name: "Shibori", group: "scene", anchors: ["shibori"] },
+  { slug: "komorebi", name: "Komorebi", group: "scene", anchors: ["komorebi"] },
   { slug: "ink-splat", name: "InkSplat", group: "scene", anchors: ["splat"] },
   { slug: "hinoko", name: "Hinoko", group: "scene", anchors: ["embers"] },
   { slug: "kaen", name: "Kaen", group: "scene", anchors: ["fire"] },
   { slug: "shuchusen", name: "Shuchusen", group: "scene", anchors: ["focus"] },
   { slug: "hanasaka", name: "Hanasaka", group: "scene", anchors: ["bloom"] },
+  { slug: "ink-flick", name: "InkFlick", group: "pointer", anchors: ["flick"] },
+  { slug: "nijimi", name: "Nijimi", group: "pointer", anchors: ["nijimi"] },
+  { slug: "senko-hanabi", name: "SenkoHanabi", group: "pointer", anchors: ["senko"] },
 ];
 
 /** An effect's docs page, with its usage and every prop. */

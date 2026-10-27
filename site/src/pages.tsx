@@ -10,12 +10,16 @@ import { FudeStudy } from "./FudeStudy";
 import { HakeStudy } from "./HakeStudy";
 import { HanasakaStudy } from "./HanasakaStudy";
 import { HankoStudy } from "./HankoStudy";
+import { InkFlickStudy } from "./InkFlickStudy";
 import { IrodoriStudy } from "./IrodoriStudy";
 import { KasumiStudy } from "./KasumiStudy";
 import { KintsugiStudy } from "./KintsugiStudy";
+import { KomorebiStudy } from "./KomorebiStudy";
 import { MarkStudy } from "./MarkStudy";
+import { NijimiStudy } from "./NijimiStudy";
 import { BandStudy, RingStudy } from "./Reveals";
 import { SansuiStudy } from "./SansuiStudy";
+import { SenkoStudy } from "./SenkoStudy";
 import { ShiboriStudy } from "./ShiboriStudy";
 import { SplatStudy } from "./SplatStudy";
 import { StrikeStudy } from "./StrikeStudy";
@@ -54,9 +58,13 @@ export const BODIES: Readonly<Record<string, Body>> = {
   kasumi: () => <KasumiStudy />,
   sansui: (dark) => <SansuiStudy dark={dark} />,
   shibori: () => <ShiboriStudy />,
+  komorebi: () => <KomorebiStudy />,
   "ink-splat": (dark) => <SplatStudy dark={dark} />,
   hinoko: () => <EmberStudy />,
   kaen: (dark) => <FireStudy dark={dark} />,
   shuchusen: (dark) => <FocusStudy dark={dark} />,
   hanasaka: (dark) => <HanasakaStudy dark={dark} />,
+  "ink-flick": (dark) => <InkFlickStudy dark={dark} />,
+  nijimi: (dark) => <NijimiStudy dark={dark} />,
+  "senko-hanabi": () => <SenkoStudy />,
 };

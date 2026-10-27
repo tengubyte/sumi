@@ -50,9 +50,10 @@ export function Hero({ dark }: { readonly dark: boolean }): JSX.Element {
             for React
           </h1>
           <p className="lede">
-            sumi has twenty-four effects, each a WebGL shader that paints in the browser. Most play once as they scroll
-            into view; inkTransition and kasumiTransition play each time you call them, Hinoko, Kaen and Shuchusen run while they are on screen,
-            and Fude is a brush the visitor draws with. React is the only dependency.
+            sumi has twenty-eight effects, each a WebGL shader that paints in the browser. Most play once as they scroll
+            into view; inkTransition and kasumiTransition play each time you call them, Hinoko, Kaen, Shuchusen and Komorebi run while they are on screen,
+            Fude is a brush the visitor draws with, InkFlick and Nijimi follow the pointer, and SenkoHanabi burns down as a load
+            runs. React is the only dependency.
           </p>
           <Code>npm install github:tengubyte/sumi#v0.13.0</Code>
           <p className="more">

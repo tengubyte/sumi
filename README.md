@@ -1,6 +1,6 @@
 # sumi
 
-Twenty-four brush and ink effects for React, listed in the table below. Each one is a WebGL shader. Most play once as they scroll into view; `inkTransition` and `kasumiTransition` play each time they are called, `Hinoko`, `Kaen` and `Shuchusen` run while they are on screen, and `Fude` is a brush the visitor draws with. React is the only dependency, and the core works without it.
+Twenty-eight brush and ink effects for React, listed in the table below. Each one is a WebGL shader. Most play once as they scroll into view; `inkTransition` and `kasumiTransition` play each time they are called, `Hinoko`, `Kaen`, `Shuchusen` and `Komorebi` run while they are on screen, `Fude` is a brush the visitor draws with, `InkFlick` and `Nijimi` follow the pointer, and `SenkoHanabi` burns down as a load runs. React is the only dependency, and the core works without it.
 
 Live demos: [sumi.tengubyte.io/effects](https://sumi.tengubyte.io/effects). Docs, one page per effect: [sumi.tengubyte.io/docs](https://sumi.tengubyte.io/docs)
 
@@ -27,11 +27,15 @@ Sumi (墨) is the ink of Japanese brush painting. Made by [TenguByte](https://te
 | [Kasumi](#kasumi) | Lays gold cloud bands across a section or the page | [mist](https://sumi.tengubyte.io/effects#kasumi) |
 | [Sansui](#sansui) | Paints ink-wash mountains | [hills](https://sumi.tengubyte.io/effects#sansui) |
 | [Shibori](#shibori) | Dyes cloth in indigo, dip by dip | [dye](https://sumi.tengubyte.io/effects#shibori) |
+| [Komorebi](#komorebi) | Lets sunlight through swaying leaves, and the pointer moves the sun | [leaves](https://sumi.tengubyte.io/effects#komorebi) |
 | [InkSplat](#inksplat) | Throws an ink splat | [splat](https://sumi.tengubyte.io/effects#splat) |
 | [Hinoko](#hinoko) | Sends up embers | [embers](https://sumi.tengubyte.io/effects#embers) |
 | [Kaen](#kaen) | Sets fire along an edge, round a character or round a picture | [fire](https://sumi.tengubyte.io/effects#fire) |
 | [Shuchusen](#shuchusen) | Draws manga focus lines or speed lines | [lines](https://sumi.tengubyte.io/effects#focus) |
 | [Hanasaka](#hanasaka) | Brings a cherry branch into bloom | [bloom](https://sumi.tengubyte.io/effects#bloom) |
+| [InkFlick](#inkflick) | Flicks ink from a click | [flick](https://sumi.tengubyte.io/effects#flick) |
+| [Nijimi](#nijimi) | Bleeds ink into the paper after the pointer | [trail](https://sumi.tengubyte.io/effects#nijimi) |
+| [SenkoHanabi](#senkohanabi) | Burns a sparkler down as a load runs | [sparkler](https://sumi.tengubyte.io/effects#senko) |
 
 The core calls for pages without React are under [Without React](#without-react).
 
@@ -512,6 +516,28 @@ Shibori (絞り) is Japanese tie-dye. The cloth goes into the vat bottom first, 
 | `speed`, `delay` | `number` | `1`, `0` | 2 dyes twice as fast; seconds after it is in view. |
 | `className`, `style` | | | Size the canvas here. |
 
+## Komorebi
+
+```tsx
+import { Komorebi } from "@tengubyte/sumi";
+
+<div style={{ position: "relative" }}>
+  <Komorebi style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+  <h2>Tea in the garden</h2>
+</div>
+```
+
+Komorebi (木漏れ日) is sunlight through leaves. Each gap in the canopy works as a pinhole, so the light lands as round pictures of the sun, all one size for one layer of leaves, and a low sun stretches them long. Near leaves cast ragged patches instead. The wind sways the branches and opens and shuts the gaps. With `follow` the pointer moves the sun: across the canvas turns it, down the canvas lowers it. Like `Hinoko` it runs while the canvas is on screen; with reduced motion it holds one still frame. It is decoration, hidden from assistive technology.
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `sun` | `[azimuth, elevation]` | `[35, 55]` | In degrees. The azimuth is the way the light falls, 0 to the right and 90 down. An elevation toward 20 stretches the light. |
+| `follow` | `boolean` | `true` | The pointer moves the sun. |
+| `paper` | `` `#${string}` `` | `"#efe8dc"` | The paper under the leaves. |
+| `seed` | `number` | `1` | Changes the leaves. |
+| `speed`, `delay` | `number` | `1`, `0` | How fast the wind moves the leaves, 0 for still air; seconds to wait once in view. |
+| `className`, `style` | | | Size the canvas here, and lay content over it. |
+
 ## InkSplat
 
 ```tsx
@@ -632,10 +658,83 @@ A cherry branch brushed in stroke by stroke, thick at the start and thinning as 
 | `seed` | `number` | `1` | Grows a different branch. |
 | `duration`, `delay` | `number` | `5`, `0` | Seconds from the first stroke to the last petal, and seconds to wait once in view. |
 
+## InkFlick
+
+```tsx
+import { InkFlick, inkFlick } from "@tengubyte/sumi";
+
+<InkFlick>
+  <button>Order tea</button>
+</InkFlick>
+
+// Or from any click handler:
+<button onClick={(e) => inkFlick(e)}>Order tea</button>
+```
+
+A brush flicked at the paper. A short smear lands where the click was, streaks fan out along the throw and end in teardrop beads, and the smallest drops land furthest out. `InkFlick` throws the way the pointer was moving as it clicked, or a random way from rest, and the click still reaches its children. `inkFlick` takes anything with `clientX` and `clientY`, such as a click event, and throws from that point.
+
+The ink lands on one canvas over the window that clicks pass through, and it stays on its spot of the page as the page scrolls. It holds a moment, then fades, and the canvas leaves the page once no ink is left. At most 12 flicks show at once. With reduced motion, or without WebGL, nothing is thrown.
+
+| Prop or option | Type | Default | What it does |
+|---|---|---|---|
+| `size` | `number` | `1` | How far it throws, 0.2 to 3. At 1 it reaches about 120 px end to end. |
+| `color` | `` `#${string}` `` | `"#161314"` | The ink. |
+| `fadeAfter` | `number` | `1.4` | Seconds the ink stays before it fades, which takes 0.8 more. |
+| `seed` | `number` | a new one each throw | Changes the streaks and the drops. |
+| `angle` | `number` | random | `inkFlick` only: the way it is thrown, in degrees, 0 to the right and 90 down. |
+| `children`, `className`, `style` | | | `InkFlick`: what a click throws ink from, wrapped in a div. |
+
+## Nijimi
+
+```tsx
+import { Nijimi } from "@tengubyte/sumi";
+
+<Nijimi style={{ aspectRatio: "16 / 9" }}>
+  <h2>Move the pointer here</h2>
+</Nijimi>
+
+// Or over the whole window:
+<Nijimi page />
+```
+
+Nijimi (滲み) is ink bleeding into paper. The pointer drags a wet brush: a slow stroke lays a wide, wet line, a fast one runs dry and breaks into hair streaks, and a pause pools a dot. Water wicks out past the black into the fibres and leaves a darker tide line where it stops. The ink dries a little lighter and fades, the oldest first.
+
+The ink follows the pointer over the box, or over the whole window with `page`, on a canvas over the content that clicks pass through. It draws only while ink shows. With reduced motion, or without WebGL, nothing is drawn.
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `page` | `boolean` | `false` | Follow the pointer over the whole window instead of the box. |
+| `size` | `number` | `1` | 2 lays a line twice as wide, 0.3 to 3. |
+| `life` | `number` | `2.6` | Seconds the ink lasts before it has faded. |
+| `color` | `` `#${string}` `` | `"#161314"` | The ink. On a dark page use a light one. |
+| `seed` | `number` | `1` | Changes the rough edge and the hair streaks. |
+| `children`, `className`, `style` | | | `Nijimi` is a positioned box round its children. |
+
+## SenkoHanabi
+
+```tsx
+import { SenkoHanabi } from "@tengubyte/sumi";
+
+<SenkoHanabi progress={loaded} label="Loading" onDone={() => setReady(true)} style={{ width: 240, aspectRatio: "1" }} />
+```
+
+Senko hanabi (線香花火) is the small hand-held sparkler of Japanese summers, and it burns in named stages. `progress`, 0 to 1, runs them: the molten bead swells, a few strong sparks pop, sparks fork again and again like pine needles, long thin ones droop like willow, and single sparks drop off as the bead dims. A new `progress` moves the sparkler on without relighting it. At 1 the bead drops, and `onDone` is called 0.6 s later, even off screen or without WebGL. Without `progress` it burns down by itself over `duration`.
+
+Sparks are light, so set it on a dark page. It runs while the canvas is on screen; with reduced motion the sparks hold still. Without WebGL nothing shows, so keep a text fallback for the load.
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `progress` | `number` | none | How far the load has come, 0 to 1. Without it the sparkler burns down by itself. |
+| `onDone` | `() => void` | none | Called once, when the bead has dropped. |
+| `label` | `string` | none | What is loading. It makes the canvas a progressbar; without it the canvas is hidden from assistive technology. |
+| `duration` | `number` | `8` | Seconds a sparkler left to itself takes to burn down. |
+| `seed`, `delay` | `number` | `1`, `0` | Changes the sparks; seconds to wait once in view. |
+| `className`, `style` | | | Size the canvas here, about square. |
+
 ## Without React
 
 ```ts
-import { bloomBranch, colorIn, dropInk, dyeShibori, ensoStroke, floatInk, focusLines, fudePad, hakeIn, inkTransition, kasumiTransition, kindleFire, mendIn, paintEnso, paintHake, paintIn, paintKasumi, paintMark, paintSansui, paintStrokes, pressSeal, riseEmbers, slashIn, slashText, strikeKanji, tearBand, tearIn, throwSplat, wipeIn } from "@tengubyte/sumi/core";
+import { bloomBranch, castKomorebi, colorIn, dropInk, dyeShibori, ensoStroke, floatInk, focusLines, fudePad, hakeIn, inkFlick, inkTrail, inkTransition, kasumiTransition, kindleFire, lightSenko, mendIn, paintEnso, paintHake, paintIn, paintKasumi, paintMark, paintSansui, paintStrokes, pressSeal, riseEmbers, slashIn, slashText, strikeKanji, tearBand, tearIn, throwSplat, wipeIn } from "@tengubyte/sumi/core";
 
 // The image must fill a positioned parent; the brush draws on a canvas laid over it.
 const stopPaint = paintIn(document.querySelector("img.enso")!, { sweep: "ring" });
@@ -668,20 +767,26 @@ const stopBloom = bloomBranch(document.querySelector("canvas.branch")!, { seed: 
 const stopMend = mendIn(document.querySelector("img.bowl")!, { impact: [0.4, 0.5] });
 const stopMist = paintKasumi(document.querySelector("canvas.divider")!, { seed: 3 });
 const stopDye = dyeShibori(document.querySelector("canvas.cloth")!, { pattern: "kanoko" });
+const stopLight = castKomorebi(document.querySelector("canvas.leaves")!, { sun: [35, 40] });
+// A positioned element; leave `within` out to follow the pointer over the whole window.
+const stopTrail = inkTrail({ within: document.querySelector<HTMLElement>("section.hero")! });
+const sparkler = lightSenko(document.querySelector("canvas.loader")!, { progress: 0, onDone: () => showPage("tea") });
+sparkler.progress(0.4);
+document.addEventListener("click", (event) => inkFlick(event));
 const pad = fudePad(document.querySelector("canvas.sheet")!, { fadeAfter: 0 });
 await pad?.trace(ensoStroke());
 await inkTransition(() => showPage("water"), { from: [0.9, 0.1] });
 await kasumiTransition(() => showPage("dye"));
 ```
 
-Each call returns its cleanup, except `inkTransition` and `kasumiTransition`, which return a promise, and `fudePad`, which returns a pad with `trace`, `clear` and `stop`, or null without WebGL.
+Each call returns its cleanup, except these. `inkTransition` and `kasumiTransition` return a promise. `fudePad` returns a pad with `trace`, `clear` and `stop`, or null without WebGL. `lightSenko` returns a handle with `progress` and `stop`. `inkFlick` returns nothing, since its ink fades by itself.
 
 ## What every effect does
 
-- Plays once, when it has scrolled a little way into view. `inkTransition` and `kasumiTransition` play once per call, `Hinoko`, `Kaen` and `Shuchusen` run while they are on screen, and `Fude` draws when the visitor does.
-- With `prefers-reduced-motion: reduce` it shows the last frame: the finished art, the settled water, the pressed seal, the torn frame, the brushed edge, the parted halves, the mended picture, the settled bands, the dyed cloth, the branch in bloom or the landed splat. `inkTransition` and `kasumiTransition` just swap, a torn cover is already off, `Irodori` and a closed `Tachigami` cut show the plain image, focus lines and fire hold still, no embers rise and a traced `Fude` stroke lands at once.
-- Without WebGL, `BrushReveal`, `InkWipe`, `Irodori`, `HakeCut`, `Tachigami`, `Kintsugi` and `TornEdge` show the plain image, `BrushMark` shows the plain words, `inkTransition` and `kasumiTransition` just swap, and the canvas effects show nothing.
-- `BrushReveal`, `InkWipe`, `Irodori`, a closed `Tachigami` cut and a torn cover end on the image's own pixels, hand back to the plain image and release their WebGL context, and `inkTransition` and `kasumiTransition` remove their canvas once the page shows again. The canvas effects, a torn frame, `HakeCut`, `Kintsugi` and parted or fallen halves keep their last frame and redraw it on resize. `Fude` keeps its context while it is on the page.
+- Plays once, when it has scrolled a little way into view. `inkTransition` and `kasumiTransition` play once per call, `Hinoko`, `Kaen`, `Shuchusen`, `Komorebi` and `SenkoHanabi` run while they are on screen, `Fude` draws when the visitor does, and `InkFlick` and `Nijimi` draw when the pointer clicks or moves.
+- With `prefers-reduced-motion: reduce` it shows the last frame: the finished art, the settled water, the pressed seal, the torn frame, the brushed edge, the parted halves, the mended picture, the settled bands, the dyed cloth, the branch in bloom or the landed splat. `inkTransition` and `kasumiTransition` just swap, a torn cover is already off, `Irodori` and a closed `Tachigami` cut show the plain image, focus lines, fire, the leaves and the sparkler hold still, no embers rise, no ink is flicked or trailed and a traced `Fude` stroke lands at once.
+- Without WebGL, `BrushReveal`, `InkWipe`, `Irodori`, `HakeCut`, `Tachigami`, `Kintsugi` and `TornEdge` show the plain image, `BrushMark` shows the plain words, `inkTransition` and `kasumiTransition` just swap, and the canvas and pointer effects show nothing.
+- `BrushReveal`, `InkWipe`, `Irodori`, a closed `Tachigami` cut and a torn cover end on the image's own pixels, hand back to the plain image and release their WebGL context, and `inkTransition` and `kasumiTransition` remove their canvas once the page shows again. The canvas effects, a torn frame, `HakeCut`, `Kintsugi` and parted or fallen halves keep their last frame and redraw it on resize. `Fude` and `Nijimi` keep their context while they are on the page, and every `InkFlick` shares one canvas that leaves once its ink has faded.
 - Each effect holds one WebGL context while it keeps its last frame, and browsers keep about 16 alive per page. Past that the oldest is dropped and its canvas leaves the page, so spread long runs of effects across pages.
 - Every component is marked `"use client"` for React Server Components.
 

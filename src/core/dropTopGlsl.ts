@@ -131,7 +131,12 @@ const KIND_INK: Readonly<Record<DropKind, string>> = {
  * comes straight from the time, so there is no simulation.
  */
 export function dropTopFragment(kind: DropKind): string {
-  return `${SPLATTER_GLSL}
+  return `${SPLATTER_GLSL}${inkAtGlsl(kind)}${SPLATTER_MAIN}`;
+}
+
+/** inkAt for one kind: how much ink lies at p from a drop landed at c, `age` seconds ago. Needs SPLATTER_GLSL. */
+export function inkAtGlsl(kind: DropKind): string {
+  return `
 float inkAt(vec2 p, vec2 c, float R, float dirA, float s, float age, float fib, float px) {
   vec2 u = vec2(cos(dirA), sin(dirA));
   vec2 side = vec2(-u.y, u.x);
@@ -142,5 +147,5 @@ float inkAt(vec2 p, vec2 c, float R, float dirA, float s, float age, float fib, 
   float grow = sqrt(clamp01(age / 0.12));
 ${KIND_INK[kind]}
 }
-${SPLATTER_MAIN}`;
+`;
 }
