@@ -24,7 +24,7 @@ export interface FireOptions {
   readonly weight?: number | undefined;
   /** The character's colour. Default sumi on `"shu"`, vermilion on `"sumi"` and paper white on `"night"`. */
   readonly color?: Hex | undefined;
-  /** Changes every tongue and whorl. Default 1. */
+  /** Changes every plume and whorl, and which way the wind blows. Default 1. */
   readonly seed?: number | undefined;
   /** 2 burns twice as fast. Default 1. */
   readonly speed?: number | undefined;
@@ -32,12 +32,16 @@ export interface FireOptions {
   readonly delay?: number | undefined;
 }
 
-// The outline, the body and the pale strands of the fire, and the character's colour in that look.
+// The dark between strands, the red of a strand and its pale middle, and the colour of the character in that look.
 const LOOKS = {
-  shu: { edge: "#5e0a08", body: "#c42a16", hot: "#ffc67a", ink: "#161314" },
+  shu: { edge: "#5e0a08", body: "#c42a16", hot: "#f8dfc0", ink: "#161314" },
   sumi: { edge: "#0d0a0b", body: "#2b2527", hot: "#e8e1da", ink: "#c40018" },
-  night: { edge: "#8f150d", body: "#f2541e", hot: "#fff0b8", ink: "#f5f0ef" },
+  night: { edge: "#8f150d", body: "#f2541e", hot: "#ffe9c4", ink: "#f5f0ef" },
 } as const satisfies Record<FireLook, Record<string, Hex>>;
+
+// A strand is a dozen CSS pixels wide, so a large canvas on a dense screen gains nothing from all its
+// pixels and is drawn at fewer.
+const MAX_PIXELS = 800_000;
 
 /** Seconds the fire takes to climb to its full height at speed 1. */
 const IGNITE = 1.4;
@@ -75,7 +79,7 @@ export function firePainter(canvas: HTMLCanvasElement, options: FireOptions, art
   return {
     duration: still ? 0 : Infinity,
     draw(seconds) {
-      fitCanvas(gl, canvas);
+      fitCanvas(gl, canvas, MAX_PIXELS);
       const m = Math.min(canvas.width, canvas.height);
       const [w, h] = [canvas.width / m, canvas.height / m];
       gl.uniform2f(uSize, canvas.width, canvas.height);

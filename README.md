@@ -595,9 +595,9 @@ import { Kaen } from "@tengubyte/sumi";
 <Kaen src="/tengu.webp" label="A crow tengu seated on a rock" style={{ width: "100%", aspectRatio: "4 / 3" }} />
 ```
 
-Fire (火炎) as the Heiji scroll and the Blue Fudo paint it. The flames are one mass: tongues rise to points, sway more the higher they reach and break off at the top while new ones come up from below. Fine pale and dark strands run up each tongue, a pale line runs just inside the outline, and slow whorls turn the flow.
+Fire (火炎) as the Blue Fudo of Shōren-in paints it, with the banding of the Heiji scroll. The flame has no outline. It is plumes of strands, like hair in a wind: each strand has a pale middle that shades to red at its sides, the strands lie side by side low down and part into points of their own at the top, and the whole fire leans the way the wind blows. Three sheets of plumes stand one behind another, the back ones taller and redder. The strands stream upward in waves, and slow whorls curl them.
 
-It burns along the bottom edge of the canvas, round a character with `text`, or with `src` round the outline of a picture with a transparent background, and climbs above it. An opaque picture burns round its rectangle, and one from another origin must allow CORS, since the fire reads its pixels. The fire paints its own colours, so pick the `look` for the page: `"shu"` and `"sumi"` for paper, `"night"` for a dark page. Like `Hinoko` it runs while the canvas is on screen; with reduced motion it holds one frame of the grown fire. It needs WebGL's standard derivatives, which nearly every browser has.
+It burns along the bottom edge of the canvas, round a character with `text`, or with `src` round the outline of a picture with a transparent background, and climbs above it. An opaque picture burns round its rectangle, and one from another origin must allow CORS, since the fire reads its pixels. The fire paints its own colours, so pick the `look` for the page: `"shu"` and `"sumi"` for paper, `"night"` for a dark page. Like `Hinoko` it runs while the canvas is on screen; with reduced motion it holds one frame of the grown fire. It needs WebGL's standard derivatives, which nearly every browser has. The fire renders at no more than 0.8 megapixels.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -608,7 +608,7 @@ It burns along the bottom edge of the canvas, round a character with `text`, or 
 | `reach` | `number` | `0.6` (`text`, `src` `0.13`) | How high the flames climb, as a share of the canvas's shorter side. |
 | `font`, `weight` | `string`, `number` | a Mincho stack, `700` | A CSS font family you load. The fire waits for it. |
 | `color` | `` `#${string}` `` | by look | The character: sumi on `"shu"`, vermilion on `"sumi"`, paper white on `"night"`. |
-| `seed` | `number` | `1` | Changes every tongue and whorl. |
+| `seed` | `number` | `1` | Changes every plume and whorl, and which way the wind blows. |
 | `speed`, `delay` | `number` | `1`, `0` | 2 burns twice as fast; seconds to wait once in view. |
 
 ## Shuchusen
