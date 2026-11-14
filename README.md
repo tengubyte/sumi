@@ -253,17 +253,17 @@ import { InkDrop } from "@tengubyte/sumi";
 
 From the side, ink falls into still water. It is heavier than water, so each drop sinks; its thick patches fall faster than its thin ones, which rolls it into a cap that breaks into curls and threads. This view is a small fluid simulation (Stam's stable fluids) on half-float textures. It keeps velocity on a coarse grid and ink on a fine one, and steps 60 times a second. Devices that cannot render to half-float textures get a traced vortex ring instead.
 
-From above, sumi ink lands on washi, drawn in code. Satellite drops skid as they land, so their tails point away from the landing, and spikes and streaks break into beads. After the black, a grey halo wicks into the paper fibres and slows as it goes. The top view needs no simulation, so any frame, the last one included, comes straight from the time.
+From above, sumi ink lands on washi, drawn in code. Satellite drops skid as they land, so their tails point away from the landing, and spikes and streaks break into beads. After the black, a grey halo wicks into the paper fibres and slows as it goes, and as the ink dries it parts into paler patches and a darker rim. No two sides of a landing match: most of the ink goes to a few sides. The top view needs no simulation, so any frame, the last one included, comes straight from the time.
 
 | Kind | What lands |
 |---|---|
-| `drop` | A round blot, sometimes with a smaller drop merged into its rim, and a few satellites. |
-| `splash` | A blot thrown out into spikes, beads past their tips, satellites and a little mist. |
+| `drop` | A blot bent out of round, sometimes with a smaller drop merged into its rim, a few satellites and a thinner drop or two beside it that dry grey. |
+| `splash` | A blot burst into a few thick spikes and many hair-thin ones, beads past their tips, satellites and a little mist, heaviest on the sides the ink was thrown to. |
 | `flick` | A brush flicked along `angle`: a short smear, then curving streaks that end in teardrops. |
-| `spray` | Grainy specks off a dry brush, thinning out from the middle, with no halo. |
-| `bloom` | A soft, mottled grey stain that keeps spreading while it is wet. |
-| `drip` | A drop that runs along `angle`, down by default, with a bulb leading. |
-| `ring` | A drop that dries with its pigment pulled out to a dark rim, leaving the middle pale. |
+| `spray` | A dry brush rubbed off: a grain that catches on the paper fibres, thick in the middle, with specks round it and no halo. |
+| `bloom` | A soft, mottled grey stain that keeps spreading while it is wet, with the lines of its earlier edges dried inside it. |
+| `drip` | A drop that runs along `angle`, down by default, leaning as it goes, with a bulb leading. |
+| `ring` | A drop that dries with its pigment pulled out to a dark rim, thick in places and broken in others, leaving the middle pale. |
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|

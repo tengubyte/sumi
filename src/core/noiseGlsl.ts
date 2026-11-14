@@ -24,4 +24,9 @@ float fbm(vec2 p) {
 float clamp01(float x) {
   return clamp(x, 0.0, 1.0);
 }
+// A push of up to half a unit either way that changes slowly across p. Added to the coordinates a shape is
+// drawn in, it bends the shape out of its circle or its straight line.
+vec2 warp2(vec2 p) {
+  return vec2(fbm(p), fbm(p + vec2(5.2, 1.3))) - 0.5;
+}
 `;
