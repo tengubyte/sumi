@@ -465,7 +465,7 @@ import { flushSync } from "react-dom";
 <button onClick={() => kasumiTransition(() => flushSync(() => setPage("dye")))}>
 ```
 
-Suyari-gasumi, the long gold cloud bands that picture scrolls use to part one scene from the next. Each band is flat gold leaf laid in squares, its ends stepping in as rounded lobes, with gold dust and cut flakes gathered near the edge and a slow sheen across it. `kasumiTransition` works like `inkTransition`. It plays once per call, waits for `swap` with the page hidden, and resolves when the bands have gone. Make the change synchronous, as `flushSync` does for React state.
+Suyari-gasumi, the long gold cloud bands that picture scrolls use to part one scene from the next. Each band is five strokes of gold leaf of uneven thickness laid edge to edge, each stopping short of the band end by its own amount, so an end steps in as fingers. Along one long edge the leaf gives way to sprinkled gold dust, and in the divider a slit of paper shows between some strokes. On the move the fingers draw apart, and they close up as the band settles. `kasumiTransition` works like `inkTransition`. It plays once per call, waits for `swap` with the page hidden, and resolves when the bands have gone. Make the change synchronous, as `flushSync` does for React state.
 
 | Prop or option | Type | Default | What it does |
 |---|---|---|---|

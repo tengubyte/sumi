@@ -61,8 +61,8 @@ export function KasumiStudy(): JSX.Element {
     <Study id="kasumi" kanji="霞" title="Part the gold mist" what="Kasumi and kasumiTransition" stage={stage}>
       <p>
         Suyari-gasumi, the long gold cloud bands that picture scrolls use to part one scene from the next. Each
-        band is flat gold leaf laid in squares, its ends stepping in as rounded lobes, with gold dust and cut
-        flakes gathered near the edge.
+        band is five strokes of gold leaf of uneven thickness, each stopping short of the band end by its own
+        amount, so an end steps in as fingers. Along one long edge the leaf gives way to sprinkled gold dust.
       </p>
       <p>
         Kasumi slides two bands in from either side to settle as a divider. kasumiTransition draws five across
