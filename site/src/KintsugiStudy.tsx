@@ -26,8 +26,8 @@ export function KintsugiStudy(): JSX.Element {
       stage={<Kintsugi key={`${picture} ${String(run)}`} src={src} width={width} height={height} alt={alt} impact={impact} seed={seed} />}
     >
       <p>
-        Kintsugi (金継ぎ) mends broken pottery with lacquer and gold. The picture shakes, cracks run out from the
-        blow, small shards near it and a few long cracks reaching the edges, each tapering to a point. Red urushi
+        Kintsugi (金継ぎ) mends broken pottery with lacquer and gold. The picture shakes and a crack runs
+        across it. Fine fractures branch from the main seam at uneven intervals. Red urushi
         fills them from the blow outward, then gold is dusted on, and a sheen crosses the seams once.
       </p>
       <p>

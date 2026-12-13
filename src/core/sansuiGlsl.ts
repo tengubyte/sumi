@@ -1,8 +1,6 @@
-export const SANSUI_VERTEX = `
-attribute vec2 corner;
-void main() {
-  gl_Position = vec4(corner, 0.0, 1.0);
-}`;
+import { NOISE_GLSL } from "./noiseGlsl.js";
+
+export { COVER_VERTEX as SANSUI_VERTEX } from "./webgl.js";
 
 /** The landscape's own clock runs for this many seconds at speed 1. */
 export const SANSUI_SECONDS = 6.5;
@@ -38,17 +36,8 @@ float noise(float x) {
   float f = fract(x);
   return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));
 }
-float hash2(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-float noise2(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x), u.y);
-}
+${NOISE_GLSL}
+// Four octaves keep the cost of the five overlapping washes down.
 float fbm2(vec2 p) {
   float v = 0.0;
   float a = 0.5;
@@ -72,63 +61,102 @@ float ridge(float x, float s) {
   }
   return v;
 }
-float clamp01(float x) {
-  return clamp(x, 0.0, 1.0);
-}
 float ease(float t) {
   return 1.0 - pow(1.0 - clamp01(t), 2.0);
 }
-// A mist band with rounded ends and frayed edges: 1 inside, 0 outside.
-float band(vec2 p, float y, float xc, float halfLen, float h) {
-  vec2 q = vec2(max(abs(p.x - xc) - halfLen, 0.0) / h, (p.y - y) / h);
-  float d = length(q) + (fbm2(vec2(p.x * 7.0, p.y * 22.0) + y * 50.0) - 0.5) * 0.9;
-  return smoothstep(1.1, 0.0, d);
+// The far range spans the sheet. Each closer bank leaves more paper open in the valley.
+float skyline(float x, float layer) {
+  float s = seed + layer;
+  float relief = ridge(x * (3.2 + layer) + 0.3, s);
+  float crags = noise(x * 113.0 + s) * 0.025 + noise(x * 331.0 + s) * 0.013;
+  float shift = 0.12 * (hash(s) - 0.5);
+  if (layer == 0.0) return 0.59 - relief * 0.29 - crags;
+  if (layer == 1.0) {
+    float peak = abs(x - 0.29 - shift);
+    return 0.69 - (0.21 + relief * 0.36) * (1.0 - smoothstep(0.0, 0.34, peak)) - crags;
+  }
+  float bank = layer == 3.0 ? x : 1.0 - x;
+  float slope = smoothstep(0.0, 0.64, bank + shift);
+  float foot = layer == 4.0 ? 0.81 : (layer == 3.0 ? 0.59 : 0.52);
+  return foot + slope * 0.52 - relief * 0.32 - crags;
 }
-// Vermilion on damp paper: it spreads from the middle to a feathered edge with soft pooling inside, then
-// two mist bands drift across its lower half and veil it.
-vec4 kasumiSun(vec2 p, vec2 c) {
-  vec2 d = p - c;
-  float r = length(d);
-  float edge = 0.09 * (1.0 + 0.05 * (fbm2(d / max(r, 1e-4) * 1.6 + seed) - 0.5));
-  float front = edge * ease(time / 1.4);
-  float field = r + (fbm2(p * 55.0 + seed) - 0.5) * 0.01;
-  float body = smoothstep(front + 0.009, front - 0.006, field);
-  float fringe = smoothstep(front + 0.022, front, field) * 0.22 * fbm2(p * 90.0 + seed * 2.0);
-  float pool = 0.8 + 0.2 * fbm2(p * 8.0 + seed * 3.0) - 0.1 * (fbm2(p * 26.0 + seed) - 0.5);
-  float drift = 0.04 * ease((time - 0.8) / 4.0);
-  float veil = max(band(p, c.y + 0.05, c.x - 0.05 + drift, 0.17, 0.045),
-                   0.7 * band(p, c.y - 0.015, c.x + 0.1 + drift * 0.5, 0.06, 0.02));
-  float a = clamp01(max(body * pool, fringe)) * 0.95 * (1.0 - 0.8 * veil * ease((time - 0.6) / 1.6));
+
+// Group small pines along the near banks. Sample the skyline at the trunk so
+// branches stay upright even on the steep sides of a peak.
+float pines(vec2 p, float aspect, float layer, float tooth) {
+  float spacing = layer == 4.0 ? 0.045 : 0.029;
+  float cell = floor(p.x / spacing);
+  float key = cell + layer * 53.0 + seed;
+  float cluster = noise(cell * 0.23 + seed);
+  if (cluster < 0.42) return 0.0;
+  float center = (cell + 0.36 + hash(key) * 0.28) * spacing;
+  float height = spacing * (0.6 + 2.6 * hash(key + 17.0)) * cluster;
+  float h = (skyline(center / aspect, layer) - p.y) / height + 0.08;
+  if (h < 0.0 || h > 1.0) return 0.0;
+  float dx = (p.x - center) / height + (hash(key + 2.0) - 0.5) * h * 0.12;
+  float branch = noise(h * 13.0 + key + step(0.0, dx) * 5.0);
+  float crown = (1.0 - h) * (0.04 + 0.23 * branch) * smoothstep(0.11, 0.39, h);
+  float width = max(0.014, crown + tooth * 0.08);
+  return (1.0 - smoothstep(width, width + 0.024, abs(dx))) * (0.84 + tooth * 0.15);
+}
+
+vec4 kasumiSun(vec2 p, vec2 center, float grain) {
+  float r = length(p - center);
+  if (r > 0.12 || time <= 0.0) return vec4(0.0);
+  float front = 0.082 * ease(time / 1.4);
+  float d = r - front + 0.006 * (fbm2(p * 80.0) - 0.5) + grain * 0.002;
+  float veil = fbm2(p * vec2(5.0, 60.0) + vec2(ease(time / 5.0), seed));
+  float pool = 0.85 + 0.1 * smoothstep(-0.02, 0.0, d) + grain * 0.09;
+  float a = (1.0 - smoothstep(-0.002, 0.003, d)) * pool;
+  a *= 1.0 - mist * smoothstep(center.y, center.y + 0.076, p.y) * veil;
   return vec4(sunColor * a, a);
 }
 
 void main() {
   float aspect = size.x / size.y;
   vec2 p = vec2(gl_FragCoord.x / size.y, 1.0 - gl_FragCoord.y / size.y);
+  float x = p.x / aspect;
+  float grain = hash2(gl_FragCoord.xy) - 0.5;
   vec4 col = vec4(0.0);
-  if (sun > 0.5) col = kasumiSun(p, vec2(aspect * 0.7, 0.27));
-  float drift = 0.3 * ease(time / 6.5);
+  if (sun > 0.5) col = kasumiSun(p, vec2(aspect * 0.7, 0.24), grain);
+  if (p.y < 0.035 || time < 0.41) {
+    gl_FragColor = col;
+    return;
+  }
+
+  // Fixed paper tooth, moving horizontal mist. Reuse both fields across the five washes.
+  float tooth = noise2(p * 180.0) - 0.5 + grain;
+  float fog = fbm2(p * vec2(3.0, 15.0) + vec2(0.58 * ease(time / 6.5), seed));
+  float warp = fbm2(p * 10.0) - 0.47;
   for (int i = 0; i < 5; i++) {
-    float fi = float(i);
-    float depth = fi / 4.0;
-    float y = 0.5 + 0.11 * fi - (0.3 - 0.035 * fi) * ridge(p.x * (1.1 + 0.55 * fi) / aspect * 1.6, seed + fi);
-    float below = p.y - y;
-    if (below < -0.02) continue;
-    float t0 = 0.5 + fi * 0.5;
-    // The ridge is brushed left to right first, then the wash creeps down from it.
-    float drawn = clamp01((time - t0) / 0.9) * (aspect + 0.1) + (noise(p.y * 90.0 + fi * 13.0) - 0.5) * 0.04;
-    float washed = clamp01((time - t0 - 0.35) / 1.5);
-    float tone = mix(0.2, 0.9, depth);
-    float lineW = mix(0.0018, 0.0055, depth) * (0.7 + 0.6 * noise(p.x * 12.0 + fi * 5.0));
-    float dry = smoothstep(0.3, 0.5, fbm2(vec2(p.x * 26.0, fi * 7.0 + p.y * 40.0)));
-    float stroke = smoothstep(lineW + 0.0012, lineW, abs(below)) * step(p.x, drawn) * mix(0.55, 1.0, dry);
-    // Wash: darkest under the ridge and thinning downward, textured across the slope.
-    float wash = exp(-max(below, 0.0) * mix(15.0, 6.0, depth));
-    wash *= 0.8 + 0.35 * (fbm2(vec2(p.x * 24.0 - below * 16.0, below * 7.0) + fi * 11.0) - 0.5);
-    wash *= step(0.0, below) * smoothstep(washed * 0.55, washed * 0.55 - 0.06, below) * step(p.x, drawn);
-    float a = max(stroke * min(tone * 1.15, 1.0) * mix(0.3, 1.0, depth), wash * tone);
-    float m = smoothstep(0.38, 0.72, fbm2(vec2(p.x * 1.6 + drift + fi * 3.0, p.y * 6.0)));
-    a = clamp01(a * (1.0 - mist * m * smoothstep(0.015, 0.1, below)));
+    float layer = float(i);
+    float depth = layer * 0.25;
+    // Each column starts to soak only when the brush reaches it.
+    float age = time - 0.45 - layer * 0.64 - x * 1.1 + tooth * 0.035;
+    if (age <= 0.0) continue;
+    float below = p.y - skyline(x, layer) + tooth * 0.009;
+    float tree = 0.0;
+    if (i >= 3 && abs(below) < 0.25) tree = pines(p, aspect, layer, tooth) * smoothstep(0.15, 0.55, age);
+    if (below < -0.023 && tree == 0.0) continue;
+    float wet = ease(age / 1.8);
+    float reach = 0.016 + wet * (0.55 + warp * 0.25);
+    float spread = 1.0 - smoothstep(reach * 0.55, reach, below);
+    float edge = mix(0.012, 0.002, depth);
+    float mask = smoothstep(-edge, edge, below) * spread * smoothstep(0.0, 0.06, age);
+
+    // Drag broken, slanted dry marks down the rock face, independent of the crest.
+    float lean = i == 3 || i == 1 ? -0.29 : 0.25;
+    vec2 rock = vec2(p.x + lean * p.y + warp * 0.055, p.y);
+    float folds = fbm2(rock * vec2(34.0, 7.0) + layer * 13.0);
+    float pigment = 0.43 + 0.75 * folds + 0.36 * warp + 0.15 * tooth;
+    pigment += 0.27 * smoothstep(0.47, 0.67, folds + tooth * 0.14);
+    float crest = 1.0 - smoothstep(0.0, 0.014, abs(below));
+    float tone = 0.18 + 0.79 * depth;
+    float fade = smoothstep(0.0, 0.42, max(below, 0.0) + 0.12 * warp);
+    float veil = smoothstep(0.22, 0.75, fog + fade * 0.42 - depth * 0.18);
+    float wash = pigment * (1.0 - fade * 0.86) * (1.0 - mist * veil);
+    float a = clamp01(tone * mask * (wash + crest * depth * folds * 0.55));
+    a = max(a, tree * tone);
     col = vec4(ink * a, a) + col * (1.0 - a);
   }
   gl_FragColor = col;

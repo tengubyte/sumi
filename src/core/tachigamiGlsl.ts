@@ -28,7 +28,8 @@ vec4 picture(vec2 p) {
 }
 // A blade's cut is straight to the eye but not ruled: a hair of wander along it.
 float cut(float u) {
-  return 0.0016 * (noise2(vec2(u * 55.0, seed)) - 0.5);
+  return 0.016 * (noise2(vec2(u * 4.0, seed)) - 0.5)
+       + 0.005 * (noise2(vec2(u * 49.0, seed)) - 0.5);
 }
 vec4 over(vec4 top, vec4 under) {
   return top + under * (1.0 - top.a);
@@ -46,10 +47,12 @@ void main() {
   float st = clamp01(t / 0.14);
   float head = mix(span.x - 0.08, span.y + 0.08, 1.0 - (1.0 - st) * (1.0 - st));
 
-  float open = smoothstep(0.17, 0.5, t);
-  float close = mode < 0.5 ? smoothstep(0.66, 0.94, t) : 0.0;
-  float slide = 0.045 * open * (1.0 - close);
-  float gap = 0.01 * open * (1.0 - close);
+  // A quick recoil travels into a slower settling motion.
+  float open = smoothstep(0.12, 0.39, t);
+  float recoil = open * (1.0 - smoothstep(0.39, 0.64, t));
+  float close = mode < 0.5 ? smoothstep(0.64, 0.97, t) : 0.0;
+  float slide = (0.084 * open + 0.036 * recoil) * (1.0 - close);
+  float gap = (0.029 * open + 0.019 * recoil) * (1.0 - close);
   vec2 offA = slide * dir + gap * n;
   vec2 offB = -slide * dir - gap * n;
   float spin = 0.0;
@@ -63,7 +66,7 @@ void main() {
     float T = max(t - 0.2, 0.0) * seconds;
     float slip = max(T - 0.08, 0.0);
     float drop = max(T - 0.34, 0.0);
-    offA = down * 0.55 * slip * slip + vec2(0.0, -1.7 * drop * drop) + n * 0.006 * open;
+    offA = down * 0.55 * slip * slip + vec2(0.0, -1.7 * drop * drop) + n * 0.025 * open;
     offB = vec2(0.0);
     spin = -sign(down.x) * min(1.5 * drop * drop, 1.2);
     pivot = n * 0.22;
@@ -81,7 +84,7 @@ void main() {
   float va = dot(qa, n) - cut(dot(qa, dir));
   float vb = dot(qb, n) - cut(dot(qb, dir));
   vec4 a = picture(center + qa) * smoothstep(-aa, aa, va) * (1.0 - smoothstep(0.93, 1.0, t) * step(1.5, mode));
-  vec4 b = picture(center + qb) * smoothstep(aa, -aa, vb);
+  vec4 b = picture(center + qb) * (1.0 - smoothstep(-aa, aa, vb));
   if (shade > 0.0) {
     // A soft shadow: the falling half's shape, offset and blurred over four taps.
     float sh = 0.0;
@@ -95,10 +98,12 @@ void main() {
     b = vec4(0.0, 0.0, 0.0, sh) + b * (1.0 - sh);
   }
   // Ink soaks into both cut faces once they part, and fades as the seam closes.
-  float rimA = (1.0 - smoothstep(0.0, 0.007, va)) * open * (1.0 - close);
-  float rimB = (1.0 - smoothstep(0.0, 0.007, -vb)) * open * (1.0 - close);
-  a.rgb = mix(a.rgb, color * a.a, 0.75 * rimA);
-  b.rgb = mix(b.rgb, color * b.a, 0.75 * rimB);
+  float grain = noise2(gl_FragCoord.xy * 0.55);
+  float soak = (0.006 + 0.022 * noise2(p * 19.0 + seed) + grain * 0.008);
+  float rimA = (1.0 - smoothstep(0.0, soak, va)) * open * (1.0 - close);
+  float rimB = (1.0 - smoothstep(0.0, soak, -vb)) * open * (1.0 - close);
+  a.rgb = mix(a.rgb, color * a.a, 0.91 * rimA);
+  b.rgb = mix(b.rgb, color * b.a, 0.87 * rimB);
   // At rest the halves meet with edge weights that sum to one, so they add. A falling half can pass
   // over the one left behind, so then it goes on top.
   vec4 col = mode > 1.5 ? mix(a + b, over(a, b), open) : a + b;
@@ -107,12 +112,17 @@ void main() {
   float u = dot(q, dir);
   float v = dot(q, n) - cut(u);
   float x = (u - span.x) / max(span.y - span.x, 0.001);
-  float w = 0.004 + 0.02 * smoothstep(-0.02, 0.18, x) * (1.0 - 0.8 * smoothstep(0.7, 1.02, x));
-  float streak = 0.55 * noise2(vec2(u * 3.0, v * m / 2.6) + seed * 5.0) + 0.45 * noise2(vec2(u * 9.0, v * m / 1.4) + seed);
-  float dry = smoothstep(0.55, 1.0, x) * 0.55 + smoothstep(0.85, 1.0, abs(v) / w) * 0.4;
-  float body = smoothstep(w, w - aa, abs(v)) * smoothstep(dry - 0.05, dry + 0.05, streak);
-  float reached = smoothstep(0.0, aa * 2.0, head - u);
-  float stroke = body * reached * (1.0 - smoothstep(0.16, 0.34, t));
+  float pressure = smoothstep(-0.09, 0.23, x) * (1.0 - smoothstep(0.39, 1.08, x));
+  float w = 0.006 + 0.049 * pressure;
+  float lane = v / w + 0.23 * sin(5.7 * x) + (grain - 0.5) * 0.08;
+  float bundle = noise2(vec2(x * 4.3 + seed, lane * 3.4));
+  float hairs = noise2(vec2(x * 2.0, v * m * 0.63 + seed));
+  float edge = 0.72 + 0.57 * bundle + 0.34 * (hairs - 0.5);
+  float dry = 0.12 + x * x * 0.41 + abs(lane) * 0.21;
+  float body = (1.0 - smoothstep(edge - aa / w, edge + aa / w, abs(lane)))
+             * smoothstep(dry - 0.12, dry + 0.09, 0.6 * hairs + 0.4 * bundle);
+  float reached = smoothstep(0.0, aa * 2.0, head - u + 0.13 * (hairs - 0.5));
+  float stroke = body * reached * (1.0 - smoothstep(0.16, 0.36, t));
   col = over(vec4(color * stroke, stroke), col);
 
   // Ink flung off the blade: drops leave as the head passes, carry on along the cut and slow.
@@ -127,10 +137,10 @@ void main() {
     float born = 0.14 * (1.0 - sqrt(1.0 - clamp01(x0)));
     float age = (t - born) * seconds;
     if (age < 0.0) continue;
-    vec2 vel = dir * (0.25 + 0.6 * h2) + n * (h3 - 0.5) * 0.35;
+    vec2 vel = dir * (0.25 + 0.6 * h2) + n * (h3 - 0.5) * 0.66;
     vec2 at = dir * mix(span.x, span.y, x0) + vel * (1.0 - exp(-4.0 * age)) / 4.0 + vec2(0.0, -0.05 * age * age);
-    float r = (0.0025 + 0.007 * h4 * h4) * (1.0 - 0.4 * clamp01(age));
-    drops = max(drops, smoothstep(aa, -aa, length(q - at) - r) * (1.0 - smoothstep(0.45, 0.75, t)));
+    float r = (0.0018 + 0.012 * pow(h4, 3.0)) * (1.0 - 0.4 * clamp01(age));
+    drops = max(drops, (1.0 - smoothstep(-aa, aa, length(vec2(dot(q - at, dir) / (1.2 + 1.4 * h3), dot(q - at, n))) - r)) * (1.0 - smoothstep(0.53, 0.89, t)));
   }
   col = over(vec4(color * drops, drops), col);
 

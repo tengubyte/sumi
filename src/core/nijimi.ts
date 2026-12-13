@@ -1,8 +1,9 @@
-import { NIJIMI_FRAGMENT, TRAIL_POINTS } from "./nijimiGlsl.js";
+import { addPoint, Trail, TRAIL_CAPACITY, TRAIL_STRIDE, trailVertices, type TrailPoint } from "./nijimiGeometry.js";
+import { NIJIMI_FRAGMENT, NIJIMI_VERTEX } from "./nijimiGlsl.js";
 import { prefersReducedMotion } from "./play.js";
 import { random } from "./random.js";
 import { rgb, type Hex } from "./splatShader.js";
-import { coverProgram, drawCover, fitCanvas } from "./webgl.js";
+import { fitCanvas, linkProgram } from "./webgl.js";
 
 export interface TrailOptions {
   /** Follow the pointer over this positioned element instead of the whole window. */
@@ -17,18 +18,43 @@ export interface TrailOptions {
   readonly seed?: number | undefined;
 }
 
-/** A point of the trail: x, y in CSS px and the second it was laid. */
-export type TrailPoint = readonly [x: number, y: number, t: number];
+export { addPoint, type TrailPoint };
 
-/**
- * Adds a point to `trail`, oldest first, when the pointer has moved 10 CSS px or rested 0.35 s, so a pause
- * leaves points that pool ink. Keeps at most the shader's 64 and none older than `life`. Returns the trail.
- */
-export function addPoint(trail: readonly TrailPoint[], point: TrailPoint, life: number): TrailPoint[] {
-  const last = trail.at(-1);
-  const [x, y, t] = point;
-  if (last && Math.hypot(x - last[0], y - last[1]) < 10 && t - last[2] < 0.35) return [...trail];
-  return [...trail, point].filter((one) => t - one[2] <= life).slice(-TRAIL_POINTS);
+function trailRenderer(gl: WebGLRenderingContext, options: TrailOptions, life: number): ((points: TrailPoint[], time: number) => void) | null {
+  const program = linkProgram(gl, NIJIMI_VERTEX, NIJIMI_FRAGMENT);
+  if (!program) return null;
+  gl.useProgram(program);
+  const data = new Float32Array(TRAIL_CAPACITY);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+  for (const [name, count, offset] of [["startPoint", 4, 0], ["endPoint", 4, 4], ["corner", 3, 8]] as const) {
+    const index = gl.getAttribLocation(program, name);
+    gl.enableVertexAttribArray(index);
+    gl.vertexAttribPointer(index, count, gl.FLOAT, false, TRAIL_STRIDE * 4, offset * 4);
+  }
+  gl.enable(gl.BLEND);
+  const max = gl.getExtension("EXT_blend_minmax");
+  if (max) gl.blendEquation(max.MAX_EXT);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const at = (name: string): WebGLUniformLocation | null => gl.getUniformLocation(program, name);
+  gl.uniform1f(at("life"), life);
+  gl.uniform1f(at("seed"), random(options.seed ?? 1)() * 50);
+  gl.uniform1f(at("weight"), Math.min(Math.max(options.size ?? 1, 0.3), 3));
+  gl.uniform3fv(at("ink"), rgb(options.color ?? "#161314"));
+  const viewport = at("viewport"), scroll = at("scroll"), clock = at("time"), px = at("px");
+  return (points, time): void => {
+    const canvas = gl.canvas as HTMLCanvasElement;
+    fitCanvas(gl, canvas);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const count = trailVertices(points, data);
+    if (!count) return;
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, count * TRAIL_STRIDE));
+    gl.uniform2f(viewport, Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight));
+    gl.uniform2f(scroll, options.within ? 0 : window.scrollX, options.within ? 0 : window.scrollY);
+    gl.uniform1f(px, canvas.clientWidth / canvas.width);
+    gl.uniform1f(clock, time);
+    gl.drawArrays(gl.TRIANGLES, 0, count);
+  };
 }
 
 /**
@@ -45,52 +71,37 @@ export function inkTrail(options: TrailOptions = {}): () => void {
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = `position:${within ? "absolute" : "fixed"};inset:0;width:100%;height:100%;z-index:${within ? "1" : "2147483647"};pointer-events:none`;
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
-  const at = gl ? coverProgram(gl, NIJIMI_FRAGMENT) : null;
-  if (!gl || !at) return () => undefined;
-  (within ?? document.body).append(canvas);
   const life = Math.max(options.life ?? 2.6, 0.2);
-  gl.uniform1f(at("life"), life);
-  gl.uniform1f(at("seed"), random(options.seed ?? 1)() * 50);
-  gl.uniform1f(at("weight"), Math.min(Math.max(options.size ?? 1, 0.3), 3));
-  gl.uniform3fv(at("ink"), rgb(options.color ?? "#161314"));
-  const [uSize, uCss, uTime, uPts, uCount] = [at("size"), at("css"), at("time"), at("pts"), at("count")];
+  const render = gl && trailRenderer(gl, options, life);
+  if (!gl || !render) return () => undefined;
+  (within ?? document.body).append(canvas);
   const origin = performance.now() / 1000;
-  const packed = new Float32Array(TRAIL_POINTS * 3);
-  // The trail is kept in page px for the window, so the ink stays on its spot as the page scrolls.
-  let trail: TrailPoint[] = [];
-  let last: TrailPoint = [0, 0, -Infinity];
+  const seconds = (): number => performance.now() / 1000 - origin;
+  const trail = new Trail(life);
   let request = 0;
   const draw = (): void => {
-    const t = performance.now() / 1000 - origin;
-    // A resting pointer sends no events, but the brush keeps bleeding ink into the spot for a while.
-    trail = t - last[2] < 1.5 ? addPoint(trail, [last[0], last[1], t], life) : trail.filter((one) => t - one[2] <= life);
-    fitCanvas(gl, canvas);
-    const heightCss = Math.max(canvas.clientHeight, 1);
-    const [sx, sy] = within ? [0, 0] : [window.scrollX, window.scrollY];
-    packed.fill(0);
-    trail.forEach(([x, y, laid], i) => {
-      packed.set([(x - sx) / heightCss, (y - sy) / heightCss, laid], i * 3);
-    });
-    gl.uniform2f(uSize, canvas.width, canvas.height);
-    gl.uniform1f(uCss, 1 / heightCss);
-    gl.uniform1f(uTime, t);
-    gl.uniform3fv(uPts, packed);
-    gl.uniform1f(uCount, trail.length);
-    drawCover(gl);
-    request = trail.length > 0 ? requestAnimationFrame(draw) : 0;
+    const time = seconds();
+    const points = trail.frame(time);
+    render(points, time);
+    request = points.length ? requestAnimationFrame(draw) : 0;
   };
+  const leave = (): void => { trail.leave(seconds()); };
   const move = (event: Event): void => {
     if (!(event instanceof PointerEvent)) return;
     const box = within?.getBoundingClientRect();
     const [x, y] = box ? [event.clientX - box.left, event.clientY - box.top] : [event.clientX + window.scrollX, event.clientY + window.scrollY];
-    last = [x, y, performance.now() / 1000 - origin];
-    trail = addPoint(trail, last, life);
+    trail.move(x, y, seconds());
     if (request === 0) request = requestAnimationFrame(draw);
   };
   host.addEventListener("pointermove", move);
+  host.addEventListener("pointerleave", leave);
+  host.addEventListener("pointercancel", leave);
   // Chrome paints a canvas whose WebGL context was released as a white box, so the canvas leaves the page too.
   const stop = (): void => {
+    canvas.removeEventListener("webglcontextlost", stop);
     host.removeEventListener("pointermove", move);
+    host.removeEventListener("pointerleave", leave);
+    host.removeEventListener("pointercancel", leave);
     cancelAnimationFrame(request);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     canvas.remove();

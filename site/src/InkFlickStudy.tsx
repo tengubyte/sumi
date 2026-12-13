@@ -23,9 +23,8 @@ export function InkFlickStudy({ dark }: { readonly dark: boolean }): JSX.Element
       }
     >
       <p>
-        A brush flicked at the paper. A short smear lands where it let go, streaks fan out along the throw and end
-        in teardrop beads, and the smallest drops land furthest out. The ink holds a moment, dries grey into the
-        fibres, then fades.
+        The brush presses down at the click and lifts in a single curve. As the stroke dries, gaps open
+        between the hairs and small drops scatter past the tip. The ink settles into the paper, then fades.
       </p>
       <p>
         InkFlick throws from wherever its children are clicked or tapped, the way the pointer was moving. inkFlick

@@ -1,8 +1,9 @@
+import { canopy } from "./canopy.js";
 import { KOMOREBI_FRAGMENT } from "./komorebiGlsl.js";
 import { loopInView, playCanvas, prefersReducedMotion, type CanvasPainter } from "./play.js";
 import { random } from "./random.js";
 import { rgb, type Hex } from "./splatShader.js";
-import { coverProgram, drawCover, fitCanvas } from "./webgl.js";
+import { coverProgram, drawCover, fitCanvas, uploadTexture } from "./webgl.js";
 
 export interface KomorebiOptions {
   /**
@@ -39,6 +40,12 @@ export function komorebiPainter(canvas: HTMLCanvasElement, sun: () => readonly [
   if (!gl) return null;
   const at = coverProgram(gl, KOMOREBI_FRAGMENT);
   if (!at) return null;
+  uploadTexture(gl, canopy(options.seed ?? 1), gl.RGBA, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform1i(at("leaves"), 0);
   gl.uniform1f(at("seed"), random(options.seed ?? 1)() * 50);
   gl.uniform3fv(at("paper"), rgb(options.paper ?? "#efe8dc"));
   const speed = Math.max(options.speed ?? 1, 0);
@@ -60,7 +67,7 @@ export function komorebiPainter(canvas: HTMLCanvasElement, sun: () => readonly [
 }
 
 /**
- * Casts sunlight through swaying leaves onto `canvas` while it is on screen: crisp sun disks and ragged
+ * Casts sunlight through swaying leaves onto `canvas` while it is on screen: soft sun disks and overlapping
  * patches on cool shade, opening and shutting in the wind. The pointer turns and lowers the sun, which
  * stretches the light and slides the layers of leaves past each other. Size the canvas with CSS and lay
  * content over it. Reduced motion shows one still frame; no WebGL draws nothing. Returns the cleanup.

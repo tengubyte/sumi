@@ -259,7 +259,7 @@ From above, sumi ink lands on washi, drawn in code. Satellite drops skid as they
 |---|---|
 | `drop` | A blot bent out of round, sometimes with a smaller drop merged into its rim, a few satellites and a thinner drop or two beside it that dry grey. |
 | `splash` | A blot burst into a few thick spikes and many hair-thin ones, beads past their tips, satellites and a little mist, heaviest on the sides the ink was thrown to. |
-| `flick` | A brush flicked along `angle`: a short smear, then curving streaks that end in teardrops. |
+| `flick` | A curved brush stroke along `angle` with a dry tail and scattered droplets. |
 | `spray` | A dry brush rubbed off: a grain that catches on the paper fibres, thick in the middle, with specks round it and no halo. |
 | `bloom` | A soft, mottled grey stain that keeps spreading while it is wet, with the lines of its earlier edges dried inside it. |
 | `drip` | A drop that runs along `angle`, down by default, leaning as it goes, with a bulb leading. |
@@ -442,7 +442,7 @@ import { Kintsugi } from "@tengubyte/sumi";
 <Kintsugi src="/scene.webp" width={1200} height={800} alt="A red sun over blue hills" impact={[0.42, 0.48]} />
 ```
 
-Kintsugi (金継ぎ) mends broken pottery with lacquer and gold. The picture shakes and cracks run out from the blow, small shards near it and a few long cracks reaching the edges, each tapering to a point. Red urushi fills the cracks from the blow outward, then gold is dusted on, and a sheen crosses the seams once. The mended picture stays on a canvas over the hidden image. Only its opaque part breaks, so a cut-out figure cracks and the space round it stays clear. The seams are measured in pixels, so a thumbnail and a hero get the same line.
+Kintsugi (金継ぎ) mends broken pottery with lacquer and gold. The picture shakes and a crack runs across it. Fine fractures branch from the main seam at uneven intervals. Red urushi fills the cracks from the blow outward, then gold is dusted on, and a sheen crosses the seams once. The mended picture stays on a canvas over the hidden image. Only its opaque part breaks, so a cut-out figure cracks and the space round it stays clear. The seams are measured in pixels, so a thumbnail and a hero get the same line.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -527,7 +527,7 @@ import { Komorebi } from "@tengubyte/sumi";
 </div>
 ```
 
-Komorebi (木漏れ日) is sunlight through leaves. Each gap in the canopy works as a pinhole, so the light lands as round pictures of the sun, all one size for one layer of leaves, and a low sun stretches them long. Near leaves cast ragged patches instead. The wind sways the branches and opens and shuts the gaps. With `follow` the pointer moves the sun: across the canvas turns it, down the canvas lowers it. Like `Hinoko` it runs while the canvas is on screen; with reduced motion it holds one still frame. It is decoration, hidden from assistive technology.
+Komorebi (木漏れ日) is sunlight through leaves. Small gaps high in the canopy project soft discs of sunlight. Two layers of branches and leaves cast overlapping shadows, sharper closer to the paper. The wind sways the branches and opens and shuts the gaps. With `follow` the pointer moves the sun: across the canvas turns it, down the canvas lowers it. Like `Hinoko` it runs while the canvas is on screen; with reduced motion it holds one still frame. It is decoration, hidden from assistive technology.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -546,7 +546,7 @@ import { InkSplat } from "@tengubyte/sumi";
 <InkSplat seed={12} angle={160} style={{ width: 360, aspectRatio: "360 / 396" }} />
 ```
 
-The splat is drawn in code from the seed. Size the canvas with CSS; the splat scales with its width. With the defaults the pool lands just past the right edge, so only its fingers and drops reach in.
+The splat is drawn in code from the seed. Size the canvas with CSS; the splat scales with its width. By default the impact starts just past the right edge. A sheet of ink spreads into the canvas, breaks into pools and leaves a fine spray.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -595,7 +595,7 @@ import { Kaen } from "@tengubyte/sumi";
 <Kaen src="/tengu.webp" label="A crow tengu seated on a rock" style={{ width: "100%", aspectRatio: "4 / 3" }} />
 ```
 
-Fire (火炎) as the Blue Fudo of Shōren-in paints it, with the banding of the Heiji scroll. The flame has no outline. It is plumes of strands, like hair in a wind: each strand has a pale middle that shades to red at its sides, the strands lie side by side low down and part into points of their own at the top, and the whole fire leans the way the wind blows. Three sheets of plumes stand one behind another, the back ones taller and redder. The strands stream upward in waves, and slow whorls curl them.
+Fire (火炎) rises in three layers. Pale cores burn close to the source, with taller, redder plumes behind them. The layers lean in the wind and split into curling tips as they rise.
 
 It burns along the bottom edge of the canvas, round a character with `text`, or with `src` round the outline of a picture with a transparent background, and climbs above it. An opaque picture burns round its rectangle, and one from another origin must allow CORS, since the fire reads its pixels. The fire paints its own colours, so pick the `look` for the page: `"shu"` and `"sumi"` for paper, `"night"` for a dark page. Like `Hinoko` it runs while the canvas is on screen; with reduced motion it holds one frame of the grown fire. It needs WebGL's standard derivatives, which nearly every browser has. The fire renders at no more than 0.8 megapixels.
 
@@ -671,7 +671,7 @@ import { InkFlick, inkFlick } from "@tengubyte/sumi";
 <button onClick={(e) => inkFlick(e)}>Order tea</button>
 ```
 
-A brush flicked at the paper. A short smear lands where the click was, streaks fan out along the throw and end in teardrop beads, and the smallest drops land furthest out. `InkFlick` throws the way the pointer was moving as it clicked, or a random way from rest, and the click still reaches its children. `inkFlick` takes anything with `clientX` and `clientY`, such as a click event, and throws from that point.
+A brush flicked at the paper. A single stroke curves away from the click, splitting into dry bristle marks and scattering drops as the brush lifts. `InkFlick` throws the way the pointer was moving as it clicked, or a random way from rest, and the click still reaches its children. `inkFlick` takes anything with `clientX` and `clientY`, such as a click event, and throws from that point.
 
 The ink lands on one canvas over the window that clicks pass through, and it stays on its spot of the page as the page scrolls. It holds a moment, then fades, and the canvas leaves the page once no ink is left. At most 12 flicks show at once. With reduced motion, or without WebGL, nothing is thrown.
 

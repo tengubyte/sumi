@@ -32,15 +32,14 @@ export interface FireOptions {
   readonly delay?: number | undefined;
 }
 
-// The dark between strands, the red of a strand and its pale middle, and the colour of the character in that look.
+// Outer wash, body, hot core and character colour.
 const LOOKS = {
   shu: { edge: "#5e0a08", body: "#c42a16", hot: "#f8dfc0", ink: "#161314" },
   sumi: { edge: "#0d0a0b", body: "#2b2527", hot: "#e8e1da", ink: "#c40018" },
   night: { edge: "#8f150d", body: "#f2541e", hot: "#ffe9c4", ink: "#f5f0ef" },
 } as const satisfies Record<FireLook, Record<string, Hex>>;
 
-// A strand is a dozen CSS pixels wide, so a large canvas on a dense screen gains nothing from all its
-// pixels and is drawn at fewer.
+// Cap fragment work on large high-density displays.
 const MAX_PIXELS = 800_000;
 
 /** Seconds the fire takes to climb to its full height at speed 1. */

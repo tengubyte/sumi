@@ -1,13 +1,8 @@
 import { NOISE_GLSL } from "./noiseGlsl.js";
 
 /**
- * Fire as the Blue Fudo of Shoren-in paints it, with the banding of the Heiji scroll's burning palace. The
- * flame is not a filled shape with an outline. It is plumes of strands, like hair in a wind: each strand has
- * a pale middle that shades to red at its sides, the strands of a plume part as they rise and end in points
- * of their own, and the whole fire leans one way. Three sheets of plumes stand one behind another, the back
- * ones taller and redder, so red shows between the strands of the front ones. The strands stream upward and
- * waver, and a few slow whorls curl them, as the eddies at the root of a painted plume do.
- *
+ * Three washes share an updraft. A dark, high veil behind the flame shows through gaps
+ * between the vermilion tongues and the pale, fast-moving cores.
  * Positions are in shares of the shorter side, y up. The fuel is the bottom edge, or with `shaped` a character
  * or picture, drawn in the `front` texture, whose distance field sits in the `field` texture's red channel.
  */
@@ -44,7 +39,7 @@ float source(vec2 p) {
 }
 
 // How far the fuel is straight below this pixel, 0 to 1. Beside the fuel the flames stand upright: a lean
-// there would grow faster across the sheet than the sheet is wide and fold the strands over each other.
+// there would grow faster across the sheet than the sheet is wide and fold the plumes over each other.
 float above;
 
 // Fire climbs: fuel straight below counts at under half its distance, fuel beside or above at more than
@@ -71,7 +66,7 @@ float wind;
 vec2 swirl(vec2 p, float t) {
   for (int i = 0; i < 6; i++) {
     float fi = float(i);
-    float cyc = t * 0.16 + fi / 6.0 + seed * 0.37;
+    float cyc = t * 0.28 + fi / 6.0 + seed * 0.37;
     float n = floor(cyc);
     float f = fract(cyc);
     vec2 c = vec2(mix(whorlBox.x, whorlBox.z, hash2(vec2(n * 1.7, fi + seed))), mix(whorlBox.y, whorlBox.w, f));
@@ -83,40 +78,31 @@ vec2 swirl(vec2 p, float t) {
   return p;
 }
 
-// One sheet of the fire at a pixel up shares of the sheet's height above the fuel. lean is how far the wind
-// carries the top of the sheet sideways, count how many strands lie side by side in one unit across, and
-// depth 0 for the front sheet and 1 for the back.
-vec4 sheet(vec2 w, float up, float k, float t, float ls, float lean, float count, float depth) {
-  float y = w.y * k;
-  float bent = above * pow(min(up, 1.4), 1.3);
-  float sway = noise2(vec2(w.x * k * 1.3 + ls, y * 0.7 - t * 0.4));
-  // The place across the sheet that a strand keeps to. The wind carries it aside and it wavers, both more
-  // the higher it is, so a strand leans, runs in waves and curls at its tip.
-  float x = w.x * k - lean * bent + (0.08 + 0.5 * bent) * (2.0 * sway - 1.0) + 0.03 * (0.3 + bent) * sin(y * 15.0 - t * 3.5 + 6.0 * noise2(vec2(w.x * k * 4.0 - ls, y * 1.5)));
-  // How high the plumes reach here: the ridges of a noise that streams upward, broad ones and lesser ones
-  // between, taller in some stretches of the sheet than in others.
-  float n1 = abs(2.0 * noise2(vec2(x * 2.0 + ls, y * 0.8 - t * 0.6)) - 1.0);
-  float r1 = 1.0 - min(1.9 * n1, 1.0);
-  float r2 = 1.0 - min(2.2 * abs(2.0 * noise2(vec2(x * 5.0 + ls * 2.0, y * 1.6 - t * 1.1)) - 1.0), 1.0);
-  float tall = 0.45 + 0.55 * noise2(vec2(x * 1.6 + ls * 3.0, t * 0.3 - y * 0.25));
-  float top = 0.12 + 0.1 * sway + tall * (pow(r1, 1.4) + 0.3 * pow(r2, 1.8) + 0.1 * (1.0 - n1));
-  // The strand this pixel lies in, and where across it, -0.5 to 0.5. Each strand ends at its own height,
-  // which flickers, and narrows to a point there, so a plume frays at the top like a feather. Low down the
-  // strands are wide enough to touch.
-  float s = x * count;
-  float id = floor(s);
-  float f = fract(s) - 0.5;
-  float own = hash2(vec2(id, ls));
-  float h = top * (0.8 + 0.2 * own + 0.15 * noise2(vec2(id * 3.7 + ls, t * 1.4)));
-  float wide = 0.8 * pow(clamp01(1.0 - up / max(h, 1e-3)), 0.6);
-  float a = clamp01((wide - abs(f)) / max(fwidth(s), 1e-4) + 0.4 * (fibre - 0.5) + 0.5) * smoothstep(0.02, 0.07, wide);
-  // Across a strand: a pale middle, set toward the windward side, shading to red and then to a dark edge.
-  // One strand in five is red all through, the roots are redder than the tips, and so are the sheets behind.
-  float g = f / clamp(wide, 1e-3, 0.5);
-  float pale = 1.0 - smoothstep(0.5, 1.0, abs(g + 0.15 * wind));
-  pale *= (0.45 + 0.55 * step(0.2, fract(own * 7.3))) * (0.7 + 0.3 * smoothstep(0.0, 0.3, up)) * (1.0 - 0.25 * depth);
-  vec3 col = mix(cBody, cHot, pale * (1.0 - 0.3 * depth));
-  col = mix(col, cEdge, min(smoothstep(0.8, 1.0, abs(g)) * 0.55 + 0.12 * depth, 1.0));
+// Trace the rising pigment back towards its source. Large folds pull the whole
+// tongue sideways, finer eddies eat into the edges and pinch off the tips.
+vec4 sheet(vec2 w, float up, float k, float t, float ls, float lean, float depth) {
+  vec2 p = w * k;
+  float lift = min(up, 1.5);
+  float bend = above * lift;
+  p.x -= lean * bend * 0.68;
+  vec2 flow = vec2(p.x * 3.4 + ls, p.y * 2.8 - t * 1.25);
+  float curl = noise2(flow) - 0.5;
+  float fold = noise2(flow * 2.12 + curl * 1.7 + ls) - 0.5;
+  p.x += (0.06 + bend * 0.48) * curl + (0.03 + lift * 0.11) * fold;
+  vec2 q = vec2(p.x * 5.2 + ls, p.y * 2.4 - t * 1.08);
+  float plume = noise2(q);
+  float split = noise2(q * vec2(2.63, 1.83) + 2.3 * fold);
+  float licks = noise2(q * 5.7 + curl * 3.0);
+  float height = 0.026 + 0.91 * plume * plume + 0.34 * split * split + 0.18 * licks;
+  float density = height - up * (1.08 + 0.36 * fold) + 0.027 * (fibre - 0.5);
+  float aa = clamp(fwidth(density), 0.012, 0.06);
+  float body = smoothstep(-aa, aa + 0.048, density);
+  float haze = 0.19 * smoothstep(-0.19, 0.07, density);
+  float a = mix(haze, 1.0, body * (0.97 - 0.14 * depth));
+  float heat = clamp01(0.19 + density * 1.15 + (split - 0.5) * 0.29 - depth * 0.32);
+  vec3 col = mix(cEdge, cBody, smoothstep(-0.11, 0.36, heat + density * 0.23));
+  col = mix(col, cHot, smoothstep(0.34, 0.96, heat));
+  col *= 0.95 + 0.1 * fibre;
   return vec4(col * a, a);
 }
 
@@ -135,10 +121,8 @@ void main() {
   for (int i = 0; i < 3; i++) {
     float depth = 1.0 - 0.5 * float(i);
     float kk = k * mix(1.4, 1.0, depth);
-    float tall = R * mix(0.62, 1.3, depth);
-    // A strand is about 12 CSS px wide, whatever the size of the fire.
-    float count = clamp(m / pixel / kk / 12.0, 8.0, 32.0);
-    vec4 one = sheet(w + vec2(depth * 0.37, 0.0), d / tall, kk, time * mix(1.15, 0.9, depth), seed + depth * 17.3, wind * (0.5 + 0.5 * shaped) * tall * kk, count, depth);
+    float tall = R * mix(0.64, 1.29, depth);
+    vec4 one = sheet(w + vec2(depth * 0.37, 0.0), d / tall, kk, time * mix(1.15, 0.9, depth), seed + depth * 17.3, wind * (0.5 + 0.5 * shaped) * tall * kk, depth);
     fire = one + fire * (1.0 - one.a);
   }
   vec4 art = shaped > 0.5 ? texture2D(front, inSquare(p)) : vec4(0.0);

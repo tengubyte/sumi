@@ -35,44 +35,53 @@ void main() {
   vec2 h = size * 0.5 / m;
   float span = abs(h.x * dir.x) + abs(h.y * dir.y);
 
-  // Depth into the paint from its nearest edge; the whole brush wavers a little as the hand drags it.
-  float d = kind < 0.5 ? flip * (v - line) : width * 0.5 - abs(v - line);
-  float de = d + 0.03 * (fbm3(vec2(u * 1.4, seed * 2.0)) - 0.5);
-  // 0 at the edge, 1 at the solid middle: an edge stays broken a long way in, a band across most of its width.
-  float th = smoothstep(-0.01, kind < 0.5 ? 0.2 : width * 0.45, de);
+  float travel = clamp01(0.5 + u / (2.0 * span));
+  float pressure = sin(3.14159 * travel);
+  float wave = fbm3(vec2(u * 2.7, seed)) - 0.5;
+  float drift = 0.032 * wave + 0.021 * sin(u * 4.5 + seed);
+  float offset = v - line + drift;
+  float halfWidth = max(0.001, width * 0.5);
+  // The outer bundles splay under pressure and gather as the hand lifts.
+  float sweep = kind < 0.5 ? 0.051 : halfWidth * 0.22;
+  float drag = sweep * (pressure - 0.53 + wave);
+  float d = kind < 0.5 ? flip * offset + drag : halfWidth - abs(offset) + drag;
+  float fringe = kind < 0.5 ? 0.14 : min(0.13, halfWidth * 0.56);
+  float margin = 1.0 - smoothstep(-fringe, fringe, d);
+  float lane = kind < 0.5 ? offset + flip * drag : offset * halfWidth / max(0.001, halfWidth + drag);
+  float vp = lane * m / pixel;
+  float split = noise2(vec2(u * 1.72 + seed, vp / 11.0));
+  float hair = noise2(vec2(u * 3.7, vp * 0.52 + seed));
+  float tooth = noise2(gl_FragCoord.xy / pixel * 0.81);
+  float load = 0.51 * split + 0.38 * hair + 0.11 * tooth;
+  float dry = smoothstep(0.52, 0.99, travel);
+  float need = margin * 0.88 + dry * (0.13 + 0.21 * margin);
+  float paint = smoothstep(need - 0.095, need + 0.095, load);
+  paint *= smoothstep(-fringe, -0.1 * fringe, d);
+  // Fine broken hairs beyond the loaded edge.
+  float loose = smoothstep(0.65, 0.84, hair) * smoothstep(0.41, 0.71, split);
+  paint = max(paint, loose * smoothstep(-1.4 * fringe, 0.0, d));
 
-  // Streaks: long along the travel, a few px across, so each bristle leaves runs that break off and
-  // start again. Clumps of bristles across the stroke carry more or less paint.
-  float vp = v * m / pixel;
-  float s = 0.5 * noise2(vec2(u * 2.5, vp / 3.5) + seed * 7.0) + 0.2 * noise2(vec2(u * 7.0, vp / 1.8) + seed) + 0.3 * noise2(vec2(v * 40.0, seed));
-  float dry = smoothstep(-span * 0.2, span + 0.15, u);
-  float need = mix(0.8, 0.0, th) + 0.35 * dry * dry;
-  float paint = smoothstep(need - 0.025, need + 0.025, s) * smoothstep(-0.012, 0.0, de);
-
-  // A few bristles splay out past the edge and drag long thin lines.
-  float stray = smoothstep(0.84, 0.9, noise2(vec2(vp / 2.2, seed + 9.0))) * step(-0.035 * noise2(vec2(v * 70.0, seed)), de) * step(de, 0.0);
-  // Each stray hair runs for a stretch and lifts off, rather than the whole length of the stroke.
-  stray *= smoothstep(0.5, 0.62, noise2(vec2(u * 7.0 + seed * 3.0, vp / 2.2)));
-  paint = max(paint, stray * smoothstep(0.4, 0.48, s));
-
+  // A tilted ferrule leads in the middle, then separates into bundles.
   float t = clamp01(progress);
-  float head = mix(-span - 0.3, span + 0.3, t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0);
-  float tip = 0.16 * noise2(vec2(v * 40.0, seed)) + 0.05 * noise2(vec2(vp / 2.0, seed + 6.0));
-  float reached = smoothstep(0.0, 1.5 / m, head - tip - u);
-  // The stroke starts ragged too, where the brush first touched down.
-  float start = -span - 0.06 + 0.12 * noise2(vec2(vp / 6.0, seed + 8.0));
-  reached *= smoothstep(start, start + 1.5 / m, u);
+  float head = mix(-span - 0.36, span + 0.36, t * t * (3.0 - 2.0 * t));
+  float rake = 0.14 * (noise2(vec2(vp / 18.0, seed)) - 0.5) + 0.09 * (hair - 0.5);
+  float tip = head + rake - 0.12 * margin + 0.07 * sin(v * 5.0 + seed);
+  float reached = smoothstep(0.0, 1.5 / m, tip - u);
   float a = paint * reached;
+  if (kind > 0.5 && width <= 0.0) a = 0.0;
 
   if (kind < 1.5) {
     vec4 picture = texture2D(image, gl_FragCoord.xy / size);
     // White streaks laid over the picture near its edge, as from a second brush loaded with white.
-    float white = smoothstep(0.66, 0.74, 0.55 * noise2(vec2(u * 2.2 + 21.0, vp / 4.0 + seed)) + 0.45 * noise2(vec2(v * 38.0, seed + 30.0)));
-    white *= (1.0 - smoothstep(0.02, 0.32, de)) * streaks;
+    float white = smoothstep(0.58, 0.84, hair * 0.58 + split * 0.42);
+    white *= (1.0 - smoothstep(0.0, 0.35, d)) * streaks;
+    float wet = 1.0 - smoothstep(0.0, 0.07, tip - u);
+    picture.rgb *= 1.0 - 0.21 * wet;
     gl_FragColor = vec4(mix(picture.rgb, vec3(picture.a), white * 0.92), picture.a) * a;
   } else {
     // Bristles carrying more paint lay it on darker, and it pools along the edges.
-    float shade = 0.82 + 0.3 * (s - 0.6) - 0.12 * (1.0 - smoothstep(0.0, 0.05, de));
+    float shade = 0.67 + 0.44 * load + 0.11 * tooth - 0.18 * margin;
+    a *= 1.0 - dry * (1.0 - smoothstep(0.12, 0.48, load));
     gl_FragColor = vec4(color * shade, 1.0) * a;
   }
 }`;
