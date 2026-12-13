@@ -70,11 +70,12 @@ vec2 velocity(vec2 p, float tau, float aspect) {
 
 float blob(vec2 q, vec4 d, float aspect, float age) {
   vec2 t = q - vec2(d.x * aspect, d.y);
-  float w = 0.006 + 0.018 * age;
-  float body = smoothstep(0.055 + w, 0.055 - w, length(t));
-  // A thin stem where the drop went in.
-  float stem = 0.3 * smoothstep(0.004 + 0.3 * w, 0.0, abs(t.x)) * smoothstep(-0.04, -0.01, t.y) * step(t.y, 0.0);
-  return max(body, stem);
+  float w = 0.008 + 0.005 * age;
+  float r = length(t * vec2(0.88, 1.18)) + 0.012 * (noise2(t * 67.0 + seed) - 0.5);
+  float rim = (r - 0.036) / w;
+  float body = 0.45 * exp(-r * r / 0.0019) + 0.64 * exp(-rim * rim);
+  float stem = 0.32 * (1.0 - smoothstep(0.0, 0.01, abs(t.x))) * smoothstep(-0.09, -0.02, t.y) * step(t.y, 0.0);
+  return body + stem;
 }
 
 void main() {

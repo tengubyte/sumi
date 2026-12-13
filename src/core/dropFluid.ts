@@ -8,21 +8,26 @@ import { fitCanvas } from "./webgl.js";
 // The simulation always steps a 60th of a second, so a run looks the same at any frame rate.
 const STEP = 1 / 60;
 // How dark the ink is where it is thick: 1 - exp(-STRENGTH * amount).
-const STRENGTH = 4;
+const STRENGTH = 2.55;
 
 const vec = (...values: number[]): Float32Array => Float32Array.from(values);
 
-/** Lets one drop into the water: a rough blob of ink, a push down, and small eddies below it. */
-function land(fluid: Fluid, drop: Drop, ink: readonly number[], seed: number, swirl: number): void {
+/** A broad head entrains water on both sides. The thinner wake feeds
+ * the ring after impact, so successive folds travel at different speeds. */
+function land(fluid: Fluid, drop: Drop, ink: readonly number[], seed: number, swirl: number, aspect: number): void {
   const [x, top] = drop;
   const y = 1 - top;
-  // Uneven ink is what the sinking pull works on: the thicker patches fall faster and become the fingers.
-  fluid.splat("ink", vec(x, y), 0.035, vec(...ink.map((c) => c * 1.4), 1.4), 0.6, seed);
-  fluid.splat("velocity", vec(x, y + 0.01), 0.03, vec(0, -0.12, 0, 0));
-  const jitter = 0.01 * swirl;
-  for (let k = 0; k < 6; k++) {
-    const at = vec(x + Math.sin(seed * 13 + k * 7.1) * 0.12, y - 0.05 - 0.08 * k + Math.cos(seed * 5 + k * 3.3) * 0.08);
-    fluid.splat("velocity", at, 0.02, vec(Math.sin(k * 2.1 + seed) * jitter, Math.cos(k * 1.7 + seed) * jitter, 0, 0));
+  const drift = Math.sin(seed * 8) * swirl;
+  fluid.splat("ink", vec(x, y), 0.038, vec(...ink, 1), 0.86, seed);
+  fluid.splat("velocity", vec(x, y), 0.037, vec(0.022 * drift, -0.2, 0, 0));
+  for (const side of [-1, 1]) {
+    const rim = vec(x + side * 0.048 / aspect, y - 0.026);
+    fluid.splat("velocity", rim, 0.032, vec(side * 0.06, 0.054 + side * drift * 0.02, 0, 0));
+  }
+  for (let k = 0; k < 5; k++) {
+    const a = seed + k * 2.4;
+    const at = vec(x + Math.sin(a) * 0.088 / aspect, y - 0.085 * (k + 1));
+    fluid.splat("velocity", at, 0.036, vec(Math.cos(a) * swirl * 0.024, Math.sin(a) * swirl * 0.019, 0, 0));
   }
 }
 
@@ -40,16 +45,26 @@ export function fluidPainter(canvas: HTMLCanvasElement, gl: WebGLRenderingContex
   const speed = Math.max(options.speed ?? 1, 0.05);
   const inks = drops.map(([, , , color]) => rgb(color ?? options.color ?? "#161314"));
   // A gentler pull keeps the last frame in mid water, with its curls apart, instead of piled on the floor.
-  const flow: Flow = { curl: 10 * swirl, sink: 2, velocityDecay: 0.99, inkDecay: 0.9995 };
+  const flow: Flow = { curl: 12 * swirl, sink: 1.37, velocityDecay: 0.99, inkDecay: 0.9995 };
   let clock = 0;
-  const landed = new Set<number>();
+  const pulses = drops.map((): number => 0);
   // A frame never runs the water backwards: a resize or a late frame only shows or catches up.
   const advance = (until: number): void => {
     while (clock < until) {
       drops.forEach((drop, i) => {
-        if (landed.has(i) || clock < (drop[2] ?? 0)) return;
-        landed.add(i);
-        land(fluid, drop, inks[i] ?? [0, 0, 0], seed + i * 1.7, swirl);
+        const pulse = pulses[i] ?? 0;
+        if (pulse >= 3 || clock < (drop[2] ?? 0) + pulse * 0.42) return;
+        const ink = inks[i] ?? [0, 0, 0];
+        const phase = seed + i * 1.7;
+        if (pulse === 0) land(fluid, drop, ink, phase, swirl, aspect);
+        else {
+          // Two remnants peel away from the neck of the falling drop.
+          const at = vec(drop[0] + 0.012 * Math.sin(phase + pulse) / aspect, 1 - drop[1]);
+          const mass = 0.46 / pulse;
+          fluid.splat("ink", at, 0.017, vec(...ink.map((v) => v * mass), mass), 0.6, phase);
+          fluid.splat("velocity", at, 0.018, vec(0, -0.1, 0, 0));
+        }
+        pulses[i] = pulse + 1;
       });
       fluid.step(STEP, flow);
       clock += STEP;

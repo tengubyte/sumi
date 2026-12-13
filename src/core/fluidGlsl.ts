@@ -25,7 +25,9 @@ uniform sampler2D vel, src;
 uniform float dt, decay, aspect;
 void main() {
   vec2 v = texture2D(vel, uv).xy;
-  gl_FragColor = decay * texture2D(src, uv - dt * vec2(v.x / aspect, v.y));
+  vec2 stepSize = dt * vec2(1.0 / aspect, 1.0);
+  vec2 mid = texture2D(vel, uv - 0.5 * stepSize * v).xy;
+  gl_FragColor = decay * texture2D(src, uv - stepSize * mid);
 }`;
 
 export const CURL = `${HEAD}
@@ -93,8 +95,20 @@ void main() {
   vec2 e = uv - at;
   e.x *= aspect;
   float g = exp(-dot(e, e) / (radius * radius));
-  float n = mix(1.0, 0.4 + 1.2 * fbm(uv * vec2(aspect, 1.0) * 40.0 + seed), rough);
-  gl_FragColor = texture2D(src, uv) + add * g * n;
+  // Velocity impulses stay Gaussian. Pigment forms a scalloped ring, a
+  // translucent outer wash and a slender, tapering wake above the head.
+  if (rough > 0.0) {
+    vec2 q = e / radius;
+    float grain = fbm(q * 3.5 + seed);
+    float theta = atan(q.y, q.x + 0.00001);
+    float ring = length(q * vec2(0.88, 1.18)) + rough * (grain - 0.5) * 0.52;
+    float rim = exp(-14.0 * (ring - 0.79) * (ring - 0.79));
+    float folds = 0.68 + 0.32 * cos(theta * 7.0 + seed + 3.0 * grain);
+    float thread = q.x + 0.1 * sin(3.0 * q.y + seed);
+    float wake = exp(-15.0 * thread * thread - 0.45 * q.y * q.y) * smoothstep(0.0, 0.6, q.y);
+    g = 0.53 * g + rim * folds + 0.11 * exp(-0.38 * ring * ring) + 0.49 * wake;
+  }
+  gl_FragColor = texture2D(src, uv) + add * g;
 }`;
 
 /**
@@ -105,9 +119,17 @@ export const SHOW = `${HEAD}
 uniform sampler2D ink;
 uniform float strength, aspect;
 void main() {
-  vec4 i = texture2D(ink, uv);
+  // Neighbouring layers of suspended pigment soften the body without
+  // losing the high-density thread at a fold.
+  vec2 offset = vec2(0.004 / aspect, 0.003);
+  vec4 body = texture2D(ink, uv);
+  vec4 wash = texture2D(ink, uv + offset) + texture2D(ink, uv - offset);
+  offset.x *= -1.0;
+  wash += texture2D(ink, uv + offset) + texture2D(ink, uv - offset);
+  vec4 i = body * 0.9 + wash * 0.025;
+  float ridge = abs(body.a - 0.25 * wash.a);
   float d = max(i.a, 0.0);
   float wall = min(min(uv.x, 1.0 - uv.x) * aspect, min(uv.y, 1.0 - uv.y));
-  float a = (1.0 - exp(-strength * d)) * smoothstep(0.0, 0.06, wall);
+  float a = (1.0 - exp(-strength * (d + 0.12 * sqrt(d) + 1.65 * ridge))) * smoothstep(0.0, 0.06, wall);
   gl_FragColor = vec4(clamp(i.rgb / max(d, 1e-4), 0.0, 1.0) * a, a);
 }`;

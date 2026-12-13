@@ -1,0 +1,57 @@
+.visit { font: 400 1.12rem/1.65 "Zen Kaku Gothic New", sans-serif; }
+.visit main header, .visit main nav, .visit main strong { display:flex; align-items:center; justify-content:space-between; gap:2rem; }
+.visit main header { padding:20px 6vw; }
+.visit main strong { font:500 2rem "Shippori Mincho",serif; gap:10px; }
+.visit strong span { font:400 1em "Yuji Syuku",serif; }
+.visit main :is(a,button,select) { color:inherit; border:0; border-radius:0; text-decoration:none; font:inherit; }
+.visit main a { display:inline-flex; align-items:center; min-height:44px; }
+.visit main a:hover { text-decoration:underline; text-underline-offset:6px; }
+.visit main select { background:transparent; padding:6px; border-bottom:1px solid; margin-left:10px; }
+.visit h1,.visit h2 { font:500 clamp(44px,5vw,88px)/1.13 "Shippori Mincho",serif; margin:0; letter-spacing:-.055em; }
+.visit :focus-visible { outline-color:currentColor; }
+.mori { background:#f7f7ed; color:#243929; color-scheme:light; }
+.garden { min-height:max(650px,calc(100svh - 44px)); position:relative; isolation:isolate; color:#fffef1;
+  background:linear-gradient(180deg,#0c190ea6,transparent 32%),linear-gradient(30deg,#06170df5,transparent 62%),
+    url("/art/mori.webp") center 59% / cover; display:flex; flex-direction:column; justify-content:space-between; }
+.sunflecks { position:absolute; inset:0; width:100%; height:100%; mix-blend-mode:screen; opacity:.24; z-index:-1; }
+.garden-title { padding:6vw; }
+.garden-title h1 { font-size:clamp(52px,9vw,170px); }
+.garden-title p { margin:20px 0 28px; font-size:1.25rem; }
+.garden-title a { border-bottom:1px solid; }
+#walks { display:grid; grid-template-columns:4fr 5fr; align-items:center; gap:6vw; padding:8vw 6vw; }
+#walks h2 { margin-bottom:32px; }
+#walks button { display:flex; width:100%; justify-content:space-between; border-top:1px solid #a2ac95; padding:12px; }
+#walks button[aria-pressed=true] { background:#263d2a; color:#fff; }
+#hours { background:#e1e6d6; padding:64px 6vw; }
+#hours output { display:block; margin:20px 0; font-weight:700; }
+.tsugi { background:#100f0e; color:#faefde; color-scheme:dark; }
+.tsugi main header { position:relative; z-index:1; background:#100f0e; }
+.tsugi strong span, .tsugi main a:hover { color:#ebbd78; }
+#repair { display:grid; grid-template-columns:46% 54%; align-items:center; padding:0 6vw 5vw; max-width:1600px; margin:auto; }
+#repair h1 { font-size:clamp(55px,7.6vw,146px); }
+#repair p { max-width:33ch; color:#d4c6b5; margin:30px 0; }
+#repair a,#workshops button { color:#1b1711; background:#ecc584; padding:9px 24px; font-weight:700; }
+#repair a:hover,#workshops button:hover { background:#ffdb99; }
+#repair figure { margin:0; }
+.chawan { position:relative; aspect-ratio:1.06; overflow:hidden; mask-image:linear-gradient(transparent,black 12% 87%,transparent); }
+.chawan > img,.chawan .seam { width:100%; height:auto; position:absolute; top:-16%; }
+/* The overlay follows the rim, sides and foot of this particular bowl. */
+.chawan .seam { position:absolute !important; clip-path:polygon(4% 35%,8% 38%,18% 40%,38% 43%,56% 43.5%,72% 41%,88% 38%,96% 35%,97% 45%,95% 55%,90% 64%,82% 68%,68% 72%,64% 77%,55% 79%,36% 79%,28% 76%,27% 72%,14% 68%,8% 63%,4% 56%,3% 49%); }
+#repair figcaption { display:flex; justify-content:center; gap:18px; }
+#repair button { padding:0 4px; color:#b5a89b; border-bottom:1px solid transparent; }
+#repair button[aria-pressed=true] { color:#ecc584; border-color:currentColor; }
+#workshops { text-align:center; background:#211e19; padding:50px 6vw 90px; }
+#workshops form { display:grid; gap:18px; margin:36px auto 0; max-width:420px; text-align:left; }
+#workshops input { margin-right:12px; accent-color:#ecc584; }
+#workshops option { color:#111; background:#fff; }
+@media (max-width:760px) {
+  .visit main header { gap:8px; flex-wrap:wrap; padding:12px 5%; }
+  .visit main strong { font-size:1.35rem; gap:5px; }
+  .visit main nav { font-size:.92rem; gap:12px; }
+  #walks,#repair { grid-template-columns:1fr; padding:34px 6%; }
+  .garden { background-position:66% center; min-height:max(535px,calc(92svh - 44px)); }
+  .garden-title { padding-bottom:60px; }
+  .garden-title p { font-size:1.05rem; }
+  #repair figure { margin:22px 0; }
+  #repair p { margin:20px 0; }
+}
