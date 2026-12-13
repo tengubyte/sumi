@@ -1,7 +1,8 @@
 import "@fontsource/zen-maru-gothic/latin-400.css";
 import "@fontsource/zen-maru-gothic/latin-700.css";
-import { Enso, Hanasaka, InkDrop, Sansui } from "@tengubyte/sumi";
+import { Enso, Hanasaka, InkDrop, InkWipe, Sansui } from "@tengubyte/sumi";
 import type { JSX } from "react";
+import { TSUKIMI } from "./showcases";
 import { ShowcaseBar } from "./Showcase";
 import { Book, TsukiFooter, TsukiHeader } from "./TsukimiParts";
 
@@ -13,18 +14,24 @@ const MOON_PAPER = "#ece6d6";
 function Hero(): JSX.Element {
   return (
     <section className="tsuki-hero" aria-labelledby="tsuki-title">
-      {/* The name and the action come first, so a laptop's first screen holds them with the moon. */}
-      <div className="wrap tsuki-intro">
-        <h1 id="tsuki-title" tabIndex={-1}>
-          Tsukimi-an
-        </h1>
-        <div>
-          <p>A tea house that opens on moonlit nights. Tsukimi is moon viewing, and an is a small, plain hut.</p>
-          <a className="tsuki-button" href="#book">
-            Book a seat
-          </a>
+      <div className="tea-view">
+        <InkWipe src="/art/tsukimi.webp" width={1921} height={819} alt="The lake at dusk" duration={1.6}
+          blots={[[0.76, 0.57, 0], [0.59, 0.32, 0.15]]} />
+        <div className="tea-invite">
+          <span lang="ja">月見庵</span>
+          <h1 id="tsuki-title" tabIndex={-1}>Tsukimi-an</h1>
+          <p>Evening tea on the water’s edge.<br />Four seats at each gathering.</p>
+          <a href="#book">Reserve a seat →</a>
         </div>
       </div>
+    </section>
+  );
+}
+
+function Nightfall(): JSX.Element {
+  return (
+    <section className="nightfall">
+      <h2 className="wrap">After the sun sets</h2>
       <figure>
         <Sansui color={RIDGE} sunColor={GOLD} mist={0.7} seed={5} className="tsuki-ridges" />
         <figcaption className="wrap">
@@ -91,19 +98,17 @@ function Circle(): JSX.Element {
   );
 }
 
-/**
- * A made-up tea house built from five of the effects, each named in a caption. Night where Sumigane is paper, so
- * the two together show one package in two looks.
- */
+
 export function Tsukimi(): JSX.Element {
   return (
     <div className="tsuki-page">
-      <ShowcaseBar name="Tsukimi-an" />
+      <ShowcaseBar project={TSUKIMI} />
       <TsukiHeader />
       <main>
         <Hero />
         <Tea />
         <Spring />
+        <Nightfall />
         <Circle />
         <section id="book" className="tsuki-book wrap" aria-labelledby="book-title">
           <h2 id="book-title">Book a seat</h2>
