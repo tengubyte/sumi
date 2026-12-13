@@ -7,12 +7,13 @@ import { Footer, Header, Hero, NotFound } from "./Layout";
 import { useDark } from "./parts";
 import { rememberedScroll, usePath } from "./router";
 import { ShowcaseList } from "./Showcase";
-import { SHOWCASE, SUMIGANE, TSUKIMI } from "./showcases";
+import { Aizome, Shodo } from "./Studios";
+import { AIZOME, PROJECTS, SHODO, SHOWCASE, SUMIGANE, TSUKIMI } from "./showcases";
 import { Sumigane } from "./Sumigane";
 import { Tsukimi } from "./Tsukimi";
 
 const SITE = "https://sumi.tengubyte.io";
-const PAGES = [LIST, SHOWCASE, SUMIGANE, TSUKIMI, ...DOC_PAGES] as const;
+const PAGES = [LIST, SHOWCASE, ...PROJECTS, ...DOC_PAGES] as const;
 
 /** Each page but home gets its own title and description; the home page keeps those from index.html. */
 function usePageMeta(path: string): void {
@@ -57,6 +58,8 @@ export function App(): JSX.Element {
   }, [path]);
 
   // Each showcase stands as its own site, with its own header and footer.
+  if (path === AIZOME.path) return <Aizome />;
+  if (path === SHODO.path) return <Shodo />;
   if (path === SUMIGANE.path) return <Sumigane />;
   if (path === TSUKIMI.path) return <Tsukimi />;
   return (

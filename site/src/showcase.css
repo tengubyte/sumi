@@ -1,0 +1,122 @@
+/* Website gallery */
+html:has(.gallery) { --paper:#fcfbf8; --ink:#201e1d; --ink-soft:#5f5955; --line:#dedad4; color-scheme:light; }
+body:has(.gallery) .top nav a:not([aria-current]) { text-decoration:none; }
+.gallery > header, .project h2, .project-bar, :is(.indigo,.shodo) header {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+}
+.gallery > header { padding:52px 0 42px; }
+.gallery h1 { font:500 clamp(44px,5vw,76px)/1.2 "Shippori Mincho",serif; letter-spacing:-.06em; }
+.gallery h1 > span { display:inline-block; }
+.gallery button { border:none; border-radius:0; color:var(--ink-soft); padding:0 16px; }
+.gallery button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+.gallery button:hover { text-decoration:underline; text-underline-offset:4px; }
+.project-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:56px 32px; }
+.project a { display:block; text-decoration:none; }
+.site-shot { overflow:hidden; background:#eee9dd; aspect-ratio:1.92; }
+/* Keep the 44px demo toolbar and browser scrollbar outside the thumbnail. */
+.site-shot img { display:block; width:101.3%; height:auto; margin-top:-3.5%; }
+.gallery { padding-bottom:58px; }
+.project h2 { margin:16px 0 4px; font-size:1.55rem; line-height:1.25; }
+.project a:is(:hover,:focus-visible) h2 { color:#b12318; }
+.project p { margin:0 0 8px; color:var(--ink-soft); }
+.project small { color:var(--ink-soft); }
+@media (prefers-reduced-motion:no-preference) {
+  .site-shot img { transition:transform .5s; }
+  .project a:hover img { transform:scale(1.035); }
+}
+.project-bar {
+  position:relative; z-index:3; background:#191817; padding:0 4%;
+  color:white; font:700 .9rem "Zen Kaku Gothic New",sans-serif;
+}
+body .project-bar a, .project-bar summary { display:flex; align-items:center; min-height:44px; cursor:pointer; }
+body .project-bar a { color:white; text-decoration:none; }
+.project-bar a:hover { text-decoration:underline; }
+.project-bar summary::after { content:"+"; padding-left:8px; }
+.project-bar details[open] summary::after { content:"−"; }
+.project-bar details div { position:absolute; right:0; top:100%; padding:20px; background:#191817; width:min(270px,80vw); }
+body .project-bar details p { color:#e1dcd4; line-height:1.6; font-weight:400; }
+
+/* The tea house opens on paper and turns to night as the visitor scrolls. */
+.tsuki-page .tsuki-top { background:#faf5eb; max-width:none; padding:0 6%; font-family:"Shippori Mincho",serif; }
+.tsuki-page .tsuki-top :is(.tsuki-mark,a) { color:#2b2019; }
+.tea-view { position:relative; background:#f7e7d4; color:#211c18; overflow:hidden; }
+.tea-view > div:first-child { aspect-ratio:2.35; }
+.tea-invite { position:absolute; left:7%; top:46%; transform:translateY(-50%); }
+.tea-invite span { font:400 3.4vw "Yuji Syuku",serif; color:#aa2315; }
+.tea-view .tea-invite h1 { font:500 6.7vw/1.18 "Shippori Mincho",serif; letter-spacing:-.07em; color:inherit; }
+.tea-view .tea-invite p { color:inherit; font-size:clamp(16px,1.5vw,24px); line-height:1.5; margin:1.6vw 0 2vw; }
+.tea-view .tea-invite a { display:inline-block; padding:12px 24px; color:white; text-decoration:none; background:#882718; }
+.tea-view .tea-invite a:hover { background:#301c12; }
+.nightfall { padding-top:54px; }
+
+/* Forge */
+.forge-page .forge-top { max-width:none; background:#100e0c; padding:0 6%; }
+.forge-page .forge-top :is(.forge-mark,a) { color:#fff4df; }
+.forge-view { background:#100e0c; color:#fff4df; position:relative; isolation:isolate; }
+.forge-light { position:absolute; inset:0 0 0 10%; z-index:-1; background:url('/art/sumigane.webp') right center / cover; mask-image:linear-gradient(90deg,transparent 24%,black 70%); }
+.forge-light canvas { position:absolute; right:0; bottom:0; max-width:55%; }
+.forge-view .wrap { padding:5vw 7% 7vw; max-width:none; }
+.forge-script { width:clamp(100px,10vw,180px); aspect-ratio:2.2; display:block; }
+.forge-view h1 { margin:1.4vw 0 3vw; font-size:8vw; font-weight:500; line-height:1.09; letter-spacing:-.07em; }
+.forge-page .forge-view a { display:inline-block; color:#ffb384; padding:10px 0; text-decoration-color:currentColor; }
+
+/* Two interactive studios */
+.indigo, .shodo { min-height:100svh; color-scheme:light; --ink:#162d49; color:var(--ink); background:#f7f6f0; }
+:is(.indigo,.shodo) main { margin:auto; max-width:1320px; padding:0 5% 64px; }
+:is(.indigo,.shodo) header { padding:22px 0; }
+:is(.indigo,.shodo) h1 { font-size:clamp(38px,4vw,64px); }
+:is(.indigo,.shodo) button { border:none; padding:0 14px; border-radius:0; }
+:is(.indigo,.shodo) button:hover { text-decoration:underline; }
+.indigo header a { text-decoration-color:currentColor; }
+.vat { display:grid; grid-template-columns:1.45fr 1fr; background:#112744; color:#f6f5ec; }
+.textile { position:relative; min-height:44vw; }
+.textile canvas { position:absolute; width:100%; height:100%; }
+.dye-controls { align-self:center; padding:11%; }
+.dye-controls > span { font:400 50px "Yuji Syuku",serif; }
+.indigo h2 { margin:6px 0 26px; font:500 clamp(32px,3.4vw,62px)/1.3 "Shippori Mincho",serif; letter-spacing:-.04em; }
+.dye-controls button { color:inherit; padding:0 10px; text-transform:capitalize; }
+.dye-controls button[aria-pressed=true], .dye-controls .save { background:#f6f5ec; color:var(--ink); }
+.dye-controls label { display:block; margin:28px 0; }
+.dye-controls input { display:block; margin:12px 0; width:100%; accent-color:#a5ddfe; }
+.dye-controls output { float:right; }
+.dye-controls .save { margin-left:12px; padding-inline:20px; }
+#samples { padding-top:52px; }
+#samples > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:24px; }
+#samples button { padding:0; width:100%; text-transform:capitalize; }
+#samples canvas { display:block; width:100%; aspect-ratio:1.4; }
+.shodo { --ink:#211e1b; background:#e9e0cf; }
+.shodo main { max-width:1050px; }
+.shodo h1,.practice h2 { font-family:"Shippori Mincho",serif; }
+.shodo header { border-bottom:1px solid #bcb09d; }
+.shodo button[aria-pressed=true] { background:#992813; color:#fff; }
+.practice { display:grid; grid-template-columns:1fr 1fr; gap:5vw; }
+.practice h2 { font-weight:500; font-size:clamp(22px,2vw,32px); }
+.sheet { background:#fffaf0; position:relative; aspect-ratio:1; margin-bottom:16px; }
+.sheet:not(.master) { background-image:linear-gradient(transparent 49.9%,#dbcdb9 50%,transparent 50.1%),linear-gradient(90deg,transparent 49.9%,#dbcdb9 50%,transparent 50.1%); }
+.sheet canvas, .guide { position:absolute; inset:0; width:100%; height:100%; }
+.guide { opacity:.32; }
+.sheet .signed { inset:auto 4% 5% auto; width:10%; height:10%; transform:rotate(-5deg); }
+.shodo main > p { margin-top:46px; font-size:.9rem; }
+@media (max-width:900px) {
+  .vat { grid-template-columns:1fr 1fr; }
+  .dye-controls { padding:7%; }
+}
+@media (max-width:740px) {
+  .gallery > header { padding:28px 0 20px; gap:28px; }
+  .project-grid,.vat,.practice { grid-template-columns:1fr; gap:36px; }
+  .project-bar { gap:4px; font-size:.8rem; }
+  .tea-view { display:flex; flex-direction:column-reverse; }
+  .tea-view > div:first-child { width:190%; margin-left:-90%; mask-image:linear-gradient(transparent,black 23%); }
+  .tea-invite { position:relative; transform:none; top:auto; left:auto; padding:26px 6% 0; }
+  .tea-invite span { font-size:30px; }
+  .tea-view .tea-invite h1 { font-size:13vw; }
+  .tea-view .tea-invite p { margin:12px 0 16px; }
+  .forge-view .wrap { padding-block:36px 72vw; }
+  .forge-view h1 { font-size:14vw; }
+  .forge-light { inset:auto 0 0; height:83vw; mask-image:linear-gradient(transparent,black 30%); }
+  .vat { gap:0; }
+  .textile { min-height:74vw; }
+  .practice { gap:8px; }
+  .shodo header { gap:6px; }
+  .shodo button { padding:0 10px; }
+}

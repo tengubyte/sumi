@@ -58,7 +58,7 @@ export function Hero({ dark }: { readonly dark: boolean }): JSX.Element {
           <Code>npm install github:tengubyte/sumi#v0.14.0</Code>
           <p className="more">
             <Link to={DOCS.path}>Read the docs</Link>, <Link to={LIST.path}>see every effect</Link> or{" "}
-            <Link to={SHOWCASE.path}>see them build two made-up sites</Link>
+            <Link to={SHOWCASE.path}>explore websites and apps made with sumi</Link>
           </p>
         </div>
       </section>

@@ -2,6 +2,7 @@ import "@fontsource/shippori-mincho/latin-500.css";
 import "@fontsource/shippori-mincho/latin-700.css";
 import { Hinoko, Kaen, Suminagashi, TachigamiText, TornBand } from "@tengubyte/sumi";
 import type { JSX } from "react";
+import { SUMIGANE } from "./showcases";
 import { ShowcaseBar } from "./Showcase";
 import { ForgeFooter, ForgeHeader, Order } from "./SumiganeParts";
 
@@ -15,23 +16,15 @@ const SHAPES = [
 
 function Hero(): JSX.Element {
   return (
-    <section className="forge-hero wrap" aria-labelledby="forge-title">
-      <figure className="forge-cut">
-        <TachigamiText text="炭金" label="Sumigane, charcoal and metal" font='"Yuji Syuku"' weight={400} textColor="#161314" color="#d8001a" mode="apart" delay={0.3} />
-        <figcaption>
-          Cut with <a href="/effects#slash">TachigamiText</a>
-        </figcaption>
-      </figure>
-      <div className="forge-intro">
-        <h1 id="forge-title" tabIndex={-1}>
-          Sumigane Forge
-        </h1>
-        <div>
-          <p>Kitchen knives forged one at a time over pine charcoal. The name joins sumi, charcoal, and kane, metal.</p>
-          <a className="forge-button" href="#order">
-            Order a knife
-          </a>
-        </div>
+    <section className="forge-view" aria-labelledby="forge-title">
+      <div className="forge-light">
+        <Hinoko wind={0.28} count={74} style={{ width: "100%", height: "100%" }} />
+      </div>
+      <div className="wrap">
+        <TachigamiText text="炭金" label="Charcoal and metal" font='"Yuji Syuku"' weight={400}
+          textColor="#ff6034" color="#f9daa5" mode="apart" className="forge-script" />
+        <h1 id="forge-title" tabIndex={-1}>Sumigane<br />Forge</h1>
+        <a href="#knives">View the collection →</a>
       </div>
     </section>
   );
@@ -102,19 +95,16 @@ function Finish(): JSX.Element {
   );
 }
 
-/**
- * A made-up knife forge built from six of the effects, each named in a caption. It brings its own header, footer
- * and type, so it reads as another site that uses sumi rather than a page of the docs.
- */
+
 export function Sumigane(): JSX.Element {
   return (
     <div className="forge-page">
-      <ShowcaseBar name="Sumigane" />
+      <ShowcaseBar project={SUMIGANE} />
       <ForgeHeader />
       <main>
         <Hero />
-        <Forge />
         <Shapes />
+        <Forge />
         <Finish />
         <section id="order" className="forge-order wrap" aria-labelledby="order-title">
           <h2 id="order-title">Order a knife</h2>

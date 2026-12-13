@@ -210,16 +210,6 @@ body:has(.forge-page) { background: #f5f1ee; }
 .forge-top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
 .forge-top nav a:hover { text-decoration: underline; }
 .forge-page .forge-foot { margin: 0 auto; padding-block: 32px 48px; border-top: 1px solid var(--f-field); color: var(--f-soft); }
-/* The cut characters lead; the Latin name and the one action sit under them and defer. */
-.forge-hero { padding-block: 24px 56px; }
-/* Wide enough to lead, short enough that a 768 px tall laptop still shows the name under it. */
-.forge-cut { max-width: 50rem; }
-.forge-cut canvas { display: block; width: 100%; aspect-ratio: 2.2 / 1; }
-.forge-cut figcaption { text-align: right; }
-.forge-intro { display: grid; gap: 16px 56px; align-items: end; margin-top: 24px; }
-@media (min-width: 900px) { .forge-intro { grid-template-columns: auto 1fr; } }
-.forge-intro h1 { font-size: clamp(2rem, 4.5vw, 3.25rem); font-weight: 700; letter-spacing: -0.02em; }
-.forge-intro p { margin: 0 0 20px; max-width: 46ch; font-size: 1.125rem; }
 .forge-page .forge-button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px;
   background: var(--red); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
@@ -289,14 +279,9 @@ body:has(.tsuki-page) { background: #11152a; }
 .tsuki-top nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .tsuki-top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 400; text-decoration: none; }
 .tsuki-top nav a:hover { text-decoration: underline; }
-/* The ridges run full bleed; the name sits under them in the clear night. */
+
 .tsuki-ridges { display: block; width: 100%; aspect-ratio: 4 / 3; }
 @media (min-width: 640px) { .tsuki-ridges { aspect-ratio: 2.4 / 1; } }
-.tsuki-hero figcaption { text-align: right; }
-.tsuki-intro { padding-block: 32px 8px; }
-.tsuki-intro h1 { margin: 0 0 12px; font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.05; }
-.tsuki-intro > div { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
-.tsuki-intro p { margin: 0; font-size: 1.125rem; }
 .tsuki-page .tsuki-button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px;
   background: var(--t-gold); color: var(--t-night); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
@@ -335,33 +320,3 @@ body:has(.tsuki-page) { background: #11152a; }
 .tsuki-page .tsuki-again { border: 1px solid var(--t-field); background: transparent; color: var(--t-paper); }
 .tsuki-page .tsuki-again:hover { border-color: var(--t-paper); }
 .tsuki-page .tsuki-foot { margin: 0 auto; padding-block: 32px 48px; border-top: 1px solid #2a3050; color: var(--t-soft); }
-
-/* sumi speaking above a showcase, in the docs type and colours, so it reads as apart from the made-up site. */
-.showcase-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 24px; padding: 4px 16px;
-  background: #161314; font-family: "Zen Kaku Gothic New", ui-sans-serif, sans-serif; font-size: 0.875rem; text-align: center;
-}
-.showcase-bar p { max-width: none; margin: 0; padding-block: 6px; color: #bdb3ac; font-weight: 400; }
-.showcase-bar nav { display: flex; gap: 20px; }
-.showcase-bar a { display: inline-flex; align-items: center; min-height: 44px; color: #f3eee9; text-decoration-color: var(--red); }
-
-/* The index: one card per made-up site, each playing its lead effect on its own ground. */
-.showcase-grid { display: grid; gap: 32px; margin: 0 0 48px; padding: 0; list-style: none; }
-@media (min-width: 760px) { .showcase-grid { grid-template-columns: 1fr 1fr; } }
-.showcase-card { position: relative; }
-.showcase-stage { overflow: hidden; border-radius: 8px; }
-.showcase-preview { display: block; width: 100%; aspect-ratio: 16 / 10; }
-.showcase-card h2 { margin: 16px 0 6px; font-size: 1.5rem; }
-/* The whole card opens the site, through the one link in its heading. */
-.showcase-card h2 a::after { content: ""; position: absolute; inset: 0; }
-.showcase-card p { margin: 0 0 6px; }
-.showcase-uses { color: var(--ink-soft); font-size: 0.9375rem; }
-.showcase-seals { margin-bottom: 64px; }
-.showcase-seals h2 { margin: 0 0 8px; font-size: 1.5rem; }
-.showcase-seals > p { margin: 0 0 24px; color: var(--ink-soft); }
-.showcase-seal-row { display: flex; flex-wrap: wrap; gap: 24px; }
-.showcase-seal-row figure { margin: 0; }
-.showcase-seal-stage { display: grid; place-items: center; width: 220px; height: 220px; border-radius: 8px; }
-.showcase-seal-tall { width: 100px; aspect-ratio: 1 / 1.6; }
-.showcase-seal-round { width: 128px; aspect-ratio: 1; }
-.showcase-seal-row figcaption { margin-top: 8px; font-size: 0.875rem; }
