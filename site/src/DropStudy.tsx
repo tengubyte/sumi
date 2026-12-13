@@ -57,10 +57,9 @@ export function DropStudy({ dark }: { readonly dark: boolean }): JSX.Element {
       stage={<InkDrop key={`${view} ${kind} ${fall} ${String(run)}`} view={view} kind={top ? kind : undefined} drops={drops} swirl={swirl} color={inkFor(dark)} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />}
     >
       <p>
-        From the side, the ink falls into still water. It is heavier than water, so a drop sinks, and its thick
-        patches fall faster than its thin ones, which rolls it into a cap that breaks into curls and threads. This
-        view is a small fluid simulation stepped sixty times a second; devices without half-float textures get a
-        traced vortex ring instead.
+        A drop spreads into a ring as it sinks. A thin trail of ink follows the first curl and folds into
+        smaller eddies. Change the swirl to see how quickly the two colours meet. The simulation runs in
+        steps of 1/60 second. Devices without half-float textures trace a vortex ring instead.
       </p>
       <p>
         From above, the ink lands on washi as a drop, a splash, a brush flick, a dry-brush spray, a grey bloom, a

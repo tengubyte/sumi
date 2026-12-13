@@ -1,6 +1,6 @@
 export const SHOWCASE = {
   path: "/showcase", name: "Showcase",
-  line: "Explore four Japanese websites and apps built with sumi, from evening tea to calligraphy practice.",
+  line: "Explore six Japanese websites and apps built with sumi, from evening tea to calligraphy practice.",
 } as const;
 
 export const TSUKIMI = {
@@ -27,4 +27,16 @@ export const SHODO = {
   effects: ["BrushPaint", "Fude", "Hanko"],
 } as const;
 
-export const PROJECTS = [TSUKIMI, AIZOME, SHODO, SUMIGANE] as const;
+export const TSUGI = {
+  path: "/showcase/tsugi", name: "Tsugi", type: "Website",
+  line: "Watch a chawan take on a gold seam and choose a studio workshop.",
+  effects: ["Kintsugi", "Kasumi"],
+} as const;
+
+export const MORI = {
+  path: "/showcase/mori", name: "Mori Garden", type: "Website",
+  line: "Follow the light through a maple garden and plan a walk.",
+  effects: ["Komorebi", "HakeCut"],
+} as const;
+
+export const PROJECTS = [MORI, TSUGI, TSUKIMI, AIZOME, SHODO, SUMIGANE] as const;
