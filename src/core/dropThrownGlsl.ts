@@ -33,20 +33,39 @@ export const THROWN_INK = {
     ink += pale * (1.0 - ink);
   }
   return ink;`,
-  // A blot burst into thorns, a few thick spikes and many hair-thin ones, beads past their tips, satellites
-  // and a little mist in clumps, all of it heaviest on the sides the ink was thrown to.
+  // A sheet breaks into uneven lobes. Narrow necks feed the leading beads
+  // along the main throw, with a shorter counter-splash across the heel.
   splash: `
-  if (far > R * 6.2) return 0.0;
-  vec2 w = v + R * 0.28 * warp2(v / R * 1.2 + s);
-  vec2 n = w / max(length(w), 1e-6);
-  float lean = thrown(n, s);
-  float body = blot(w, R * 0.9 * grow, s, 0.3, 0.12) - R * ((0.25 + 0.6 * lean) * thorns(n, s, 7.0) + 0.22 * thorns(n, s + 5.0, 14.0)) * expoOut(age / 0.14);
-  body = rays(v, body, R, s, 13.0, 2.4, 0.11, age, px);
-  body = rays(v, body, R, s + 9.0, 64.0, 4.0, 0.03, age, px) + rough;
-  float d = min(body, satellites(v, R, s, 30.0, 0.6, 1.6, 4.8, 0.24, age, 0.0, TAU, px) + rough * 0.3);
-  float ring = smoothstep(R * 1.5, R * 2.2, far) * smoothstep(R * 5.5, R * 3.0, far);
-  d = min(d, specks(p, 1.0 / 120.0, 0.3 * ring * (0.3 + lean) * smoothstep(0.4, 0.7, fbm(p * 7.0 + s)), age, s, px));
-  return shade(p, d, body, R, s, 0.15, R * 0.1, age, fib, aa);`,
+  if (far > R * 5.5 || age <= 0.0) return 0.0;
+  float heading = dirA + 1.3 * (hash2(vec2(s, 3.7)) - 0.5);
+  vec2 axis = vec2(cos(heading), sin(heading));
+  vec2 q = v / R;
+  vec2 w = q + 0.42 * warp2(q * 1.15 + s);
+  float body = blot(w - 0.16 * axis, grow, s, 0.52, 0.21);
+  float front = expoOut(age / 0.34);
+  for (int j = 0; j < 9; j++) {
+    vec2 id = vec2(float(j), s);
+    float a = (float(j) - 3.0) * 0.42 + 0.31 * (hash2(id) - 0.5);
+    if (j >= 7) a += 1.12;
+    vec2 dir = turn(axis, a);
+    float k = hash2(id + 9.7);
+    float reach = (1.14 + (j < 7 ? 2.35 : 0.9) * k * k) * front;
+    float wide = mix(0.34, 0.13, k) * grow;
+    vec2 tip = dir * reach;
+    vec2 lane = mix(w, q, 0.68);
+    float arm = segment(lane, dir * (0.48 * grow), tip, wide, 0.024 * grow);
+    body = smin(body, arm, 0.21 * grow);
+    float flight = 0.12 + 0.18 * k;
+    float bead = length(lane - tip * (1.0 + 0.19 * smoothstep(0.07, flight, age)));
+    body = min(body, bead - grow * (0.05 + 0.14 * hash2(id + 6.4)));
+  }
+  body = body * R + rough;
+  float dots = satellites(v, R, s, 19.0, 0.78, 1.45, 4.9, 0.32, age, heading, 2.75, px);
+  dots = min(dots, satellites(v, R, s + 7.2, 11.0, 0.48, 1.2, 2.6, 0.19, age, heading + 3.14, 2.6, px));
+  float dust = specks(p, R * 0.19, 0.11 * smoothstep(0.4, 0.7, noise2(q + s)) *
+    (1.0 - smoothstep(1.0, 4.3, length(q - axis))), age, s, px);
+  float d = min(body, min(dust, dots + rough * 0.45));
+  return shade(p, d, body, R, s, 0.5, R * 0.28, age, fib, aa);`,
   // A single pressure stroke in brush coordinates. Separate the hairs as
   // pressure drops, leaving paper visible between them along the dry tail.
   flick: `
@@ -77,19 +96,24 @@ export const THROWN_INK = {
   float spray = satellites(v, R, s, 24.0, 0.77, 1.3, 8.8, 0.25, age, dirA + bend * 0.04, 1.26, px);
   float dots = 1.0 - smoothstep(-aa, aa, spray + rough * 0.45);
   return max(paint, dots * (0.82 + 0.18 * fib));`,
-  // A dry brush rubbed off: its ink catches only on the raised fibres, a grain thick in the middle that
-  // gives out in patches, with specks thrown round it and no halo.
+  // A spray travels in a widening fan. Bands of mist between larger
+  // droplets leave clean paper where the brush hairs parted.
   spray: `
-  float cloud = R * 3.0;
-  if (far > cloud * 1.8) return 0.0;
-  vec2 e = vec2(dot(v, u) / 1.5, dot(v, side)) + cloud * 0.35 * warp2(v / cloud * 2.0 + s);
-  float fall = exp(-2.2 * dot(e, e) / (cloud * cloud));
-  float clump = smoothstep(0.4, 0.72, fbm(p * 9.0 + s));
-  float tooth = 0.55 * noise2(p * 240.0 + s) + 0.45 * fib;
-  float cover = pow(fall, 1.2) * (0.45 + 0.55 * clump) * smoothstep(0.0, 0.25, age);
-  float rubbed = 0.9 * smoothstep(-0.04, 0.04, tooth - 1.0 + 0.75 * cover);
-  float d = specks(p, 1.0 / 150.0, min(fall * (0.06 + 0.6 * clump), 0.9), age, s, px);
-  d = min(d, specks(p + 0.37, 1.0 / 60.0, fall * (0.08 + 0.4 * clump), age, s + 4.0, px));
-  d = min(d, satellites(v, R, s, 14.0, 0.5, 0.8, 3.4, 0.3, age, 0.0, TAU, px));
-  return max(shade(p, d, 1e4, R, s, 0.3, 0.0, age, fib, aa), rubbed);`,
+  if (far > 5.3 * R || age <= 0.0) return 0.0;
+  vec2 q = vec2(dot(v, u), dot(v, side)) / R;
+  q.x += 1.55;
+  float t = clamp01(q.x / 5.7);
+  float bend = (hash2(vec2(s, 3.0)) - 0.5) * 1.6;
+  float y = (q.y - bend * t * t) / (0.32 + t * 1.58);
+  float fan = exp(-1.6 * y * y) * smoothstep(-0.45, 1.1, q.x) * (1.0 - smoothstep(2.1, 6.2, q.x));
+  float hair = noise2(vec2(q.x * 0.64 + s, y * 7.0));
+  float cloud = fan * (0.12 + hair) * smoothstep(0.21, 0.68, fbm(q * 1.7 + s));
+  float hit = age - t * 0.17;
+  float beads = specks(p, R * 0.29, cloud * 1.2, hit, s, px);
+  float mist = specks(p, R * 0.097, 0.94 * cloud, hit, s + 5.2, px);
+  float grit = specks(p, R * 0.045, 0.55 * cloud, hit, s + 2.3, px);
+  float ink = 1.0 - smoothstep(-aa, aa, min(beads, mist));
+  float fine = 1.0 - smoothstep(-aa, aa, grit);
+  float stain = cloud * (0.26 + 0.54 * fib) * smoothstep(0.04, 0.5, hit);
+  return clamp01(max(ink, max(stain, fine * 0.63)) * (0.76 + 0.24 * fib));`,
 } as const;

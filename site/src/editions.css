@@ -1,0 +1,52 @@
+.kasane { background:#f5f0e5; --ink:#211d19; color-scheme:light; }
+.yoin { background:#081526; --ink:#fff3cd; color-scheme:dark; }
+:is(.kasane,.yoin) main { color:var(--ink); font:500 18px/1.55 "Zen Kaku Gothic New",sans-serif; }
+:is(.kasane,.yoin) main :is(a,p,button) { color:inherit; }
+:is(.kasane,.yoin) main a { text-decoration:none; }
+:is(.kasane,.yoin) small { text-transform:uppercase; font:bold 14px/1.5 "Zen Kaku Gothic New",sans-serif; letter-spacing:.16em; }
+:is(.kasane,.yoin) main button { border-radius:0; border:none; background:none; padding:0 14px; }
+:is(.kasane,.yoin) main :is(button,a):hover { text-decoration:underline; text-underline-offset:5px; }
+:is(.kasane,.yoin) h1 { font:500 clamp(68px,10vw,178px)/1.2 "Shippori Mincho",serif; letter-spacing:-.085em; margin:.08em 0 .18em; }
+:is(.kasane,.yoin) h2 { font:500 clamp(34px,5vw,74px)/1.2 "Shippori Mincho",serif; letter-spacing:-.055em; margin:18px 0 38px; }
+.kasane main { margin:auto; width:88%; max-width:1520px; }
+.kasane header { border-bottom:1px solid #908a7c; display:flex; justify-content:space-between; align-items:center; padding:14px 0; }
+.kasane strong { font:500 32px/1.4 "Shippori Mincho",serif; letter-spacing:-.06em; }
+.koi { display:grid; grid-template-columns:46% 54%; align-items:center; padding:2vw 0; }
+.proof { position:relative; grid-area:1/2; mix-blend-mode:multiply; }
+.proof img { display:block; width:100%; mask-image:radial-gradient(closest-side,#000 86%,transparent); }
+.proof canvas { position:absolute; inset:10%; width:80%; height:80%; mix-blend-mode:multiply; }
+.proof .print-seal { inset:auto 6% 9% auto; width:7%; height:7%; transform:rotate(-4deg); }
+.koi small { color:#983015; }
+.koi p { max-width:340px; font-size:20px; }
+.pigments { display:flex; align-items:center; gap:16px; margin:32px 0 14px 4px; }
+.kasane .pigments button { width:38px; height:38px; min-height:38px; border-radius:50%; }
+.pigments button:is([aria-pressed=true],:hover) { outline:1px solid; outline-offset:4px; }
+.kasane .wash { padding:0; font-size:16px; }
+#edition,#programme { border-top:1px solid #918978; padding:64px 0 96px; }
+#edition button { border:1px solid; margin:0 8px 10px 0; }
+#edition button[aria-pressed=true] { color:white; background:#28231e; }
+#edition p { margin:22px 0; }
+#edition canvas { width:50px; height:50px; vertical-align:middle; margin-right:16px; }
+.river { box-sizing:border-box; position:relative; isolation:isolate; background:url(/art/yoin.webp) center bottom / cover; padding:7vw 8% 9vw; min-height:52vw; overflow:hidden; }
+.river small,#programme small { color:#ffc78d; }
+.yoin h1 { font-size:clamp(100px,15vw,254px); line-height:1.05; }
+.river p { font:500 clamp(22px,2.6vw,48px)/1.4 "Shippori Mincho",serif; letter-spacing:-.045em; margin:0 0 30px; }
+.river a { font-weight:bold; }
+.fire-thread { position:absolute; top:0; width:53%; right:2%; z-index:-1; pointer-events:none; }
+.sparks { position:absolute; right:6%; top:3%; display:flex; }
+.yoin .sparks button { font-size:16px; color:#ddd9cd; }
+.yoin .sparks button[aria-pressed=true],#programme button[aria-pressed=true] { color:#ffb675; }
+.sparks button[aria-pressed=true]::before { content:"● "; }
+#programme { width:84%; margin:auto; border:none; }
+#programme button { display:grid; grid-template-columns:15% 1fr auto; padding:24px 0; border-top:1px solid #415265; width:100%; text-align:left; gap:10px; }
+#programme p { margin:0 0 28px; }
+@media(max-width:760px) {
+  .koi { display:flex; flex-direction:column; padding:12px 0 36px; }
+  .proof { width:min(100%,380px); }
+  .koi p { font-size:17px; }
+  .river { padding:48px 6% 0; min-height:780px; background-position:62% bottom; }
+  .river p { margin-bottom:18px; }
+  .fire-thread { width:420px; top:292px; right:calc(50% - 210px); mask-image:linear-gradient(transparent,black 12%); }
+  .sparks { top:auto; bottom:16px; right:50%; transform:translateX(50%); background:#071325ea; white-space:nowrap; }
+  #programme button { font-size:16px; grid-template-columns:auto 1fr auto; }
+}

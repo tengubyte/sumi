@@ -106,37 +106,6 @@ float specks(vec2 p, float cell, float density, float age, float s, float px) {
   return length(p - at) - max(cell * (0.06 + 0.32 * h * h * h), px * 0.75);
 }
 
-// Spikes thrown out of a splash, one to a sector reach radii long at most and wide radii thick. Most are
-// short and a few long, the longest where the ink was thrown, and the thick ones stop sooner. None runs
-// quite through the middle. The long ones pinch off two beads past the tip.
-float rays(vec2 v, float d, float R, float s, float count, float reach, float wide, float age, float px) {
-  float width = TAU / count;
-  float k0 = floor(around(v, 0.0) / width);
-  float grow = expoOut((age - 0.03) / 0.16);
-  float pinch = smoothstep(0.1, 0.22, age);
-  for (int j = -1; j <= 1; j++) {
-    float k = mod(k0 + float(j) + count, count);
-    vec2 id = vec2(k * 2.17, s);
-    float ha = hash2(id + 0.21);
-    float hl = hash2(id + 0.47);
-    float hw = hash2(id + 0.73);
-    float a = (k + 0.1 + 0.8 * ha) * width;
-    vec2 u = vec2(cos(a), sin(a));
-    vec2 side = vec2(-u.y, u.x);
-    float len = R * reach * (0.06 + pow(hl, 2.4)) * (0.25 + 0.75 * thrown(u, s)) * mix(1.0, 0.55, hw) * grow;
-    float w = R * wide * (0.25 + 0.75 * hw * hw);
-    vec2 root = u * R * 0.45 + side * R * 0.3 * (hash2(id + 0.91) - 0.5);
-    vec2 tip = u * (R * 0.8 + len) + side * len * 0.16 * (hash2(id + 0.33) - 0.5);
-    d = smin(d, segment(v, root, tip, w, max(w * 0.12, px * 0.45)), R * 0.08);
-    if (hl > 0.55) {
-      vec2 t = normalize(tip - root);
-      d = min(d, length(v - tip - t * 3.0 * w) - 0.6 * w * pinch);
-      d = min(d, length(v - tip - t * (5.5 + 3.0 * ha) * w) - 0.35 * w * pinch);
-    }
-  }
-  return d;
-}
-
 // How far a run of ink has strayed sideways x radii down its way, in radii: a slow lean one way and a small
 // waver on top. lane tells one run from the next.
 float meander(float x, float lane) {

@@ -3,11 +3,13 @@ import { WET_INK } from "./dropWetGlsl.js";
 import type { DropKind } from "./inkDrop.js";
 import { SPLATTER_GLSL, SPLATTER_MAIN } from "./splatterGlsl.js";
 
-const KIND_INK: Readonly<Record<DropKind, string>> = { ...THROWN_INK, ...WET_INK };
+import { TARASHIKOMI } from "./tarashikomiGlsl.js";
+
+const KIND_INK: Readonly<Record<DropKind, string>> = { ...THROWN_INK, ...WET_INK, tarashikomi: TARASHIKOMI };
 
 /**
  * Sumi ink landing on washi, seen from above, for one kind. Each kind is its own program: one shader
- * holding all seven unrolls every loop and stalls the Direct3D compiler for tens of seconds. Every frame
+ * holding all kinds unrolls every loop and stalls the Direct3D compiler for tens of seconds. Every frame
  * comes straight from the time, so there is no simulation.
  */
 export function dropTopFragment(kind: DropKind): string {

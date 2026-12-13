@@ -15,6 +15,13 @@ describe("markStrokes", () => {
     }
   });
 
+  it("bounds the overlap of a circle around a long phrase", () => {
+    const shape = markStrokes("circle", 750, 20, 1);
+    const xs = shape.strokes.flatMap(({ points }) => points.map(([x]) => x - markPad(20)));
+    expect(Math.min(...xs)).toBeGreaterThan(-6);
+    expect(Math.max(...xs)).toBeLessThan(756);
+  });
+
   it("draws the same mark for the same seed and a different one for another", () => {
     expect(markStrokes("circle", 100, 30, 5)).toEqual(markStrokes("circle", 100, 30, 5));
     expect(markStrokes("circle", 100, 30, 6).strokes[0]?.points[0]).not.toEqual(markStrokes("circle", 100, 30, 5).strokes[0]?.points[0]);

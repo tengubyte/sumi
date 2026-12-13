@@ -244,6 +244,8 @@ Drops of ink and clear water land on one spot in turn, each pushing the last out
 
 ## InkDrop
 
+Set `view="top"` and `kind="tarashikomi"` for wet-on-wet ink. A second, denser wash spreads through the damp first layer and collects at the edges. Use `seed` to vary the channels and `size` to set the spread.
+
 ```tsx
 import { InkDrop } from "@tengubyte/sumi";
 
@@ -258,12 +260,13 @@ From above, sumi ink lands on washi, drawn in code. Satellite drops skid as they
 | Kind | What lands |
 |---|---|
 | `drop` | A blot bent out of round, sometimes with a smaller drop merged into its rim, a few satellites and a thinner drop or two beside it that dry grey. |
-| `splash` | A blot burst into a few thick spikes and many hair-thin ones, beads past their tips, satellites and a little mist, heaviest on the sides the ink was thrown to. |
+| `splash` | An uneven sheet of ink that pinches off into beads at its tips. |
 | `flick` | A curved brush stroke along `angle` with a dry tail and scattered droplets. |
-| `spray` | A dry brush rubbed off: a grain that catches on the paper fibres, thick in the middle, with specks round it and no halo. |
+| `spray` | A tapered fan of clustered droplets and fine mist along `angle`. |
 | `bloom` | A soft, mottled grey stain that keeps spreading while it is wet, with the lines of its earlier edges dried inside it. |
 | `drip` | A drop that runs along `angle`, down by default, leaning as it goes, with a bulb leading. |
 | `ring` | A drop that dries with its pigment pulled out to a dark rim, thick in places and broken in others, leaving the middle pale. |
+| `tarashikomi` | A second pool of pigment spreads along channels in the first wet wash. |
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -272,7 +275,7 @@ From above, sumi ink lands on washi, drawn in code. Satellite drops skid as they
 | `color` | `` `#${string}` `` | `"#161314"` | Ink for drops without their own. |
 | `seed` | `number` | `1` | How the ink breaks up, where the spikes point and where the satellites land. |
 | `swirl` | `number` | `0.6` | Side view: how much the water churns, 0 to 2. |
-| `kind` | `"drop" \| "splash" \| "flick" \| "spray" \| "bloom" \| "drip" \| "ring"` | `"splash"` | Top view: what lands. |
+| `kind` | `"drop" \| "splash" \| "flick" \| "spray" \| "bloom" \| "drip" \| "ring" \| "tarashikomi"` | `"splash"` | Top view: what lands. |
 | `size` | `number` | `1` | Top view: how big each one lands, 0.2 to 3. |
 | `angle` | `number` | `-30` for a flick, `90` for a drip, else `0` | Top view: the way a flick throws, a drip runs or a spray stretches, in degrees clockwise from pointing right. |
 | `speed`, `delay` | `number` | `1`, `0` | At speed 1 a drop takes 4.5 seconds to settle in water and 3 on paper. |

@@ -31,11 +31,11 @@ const rad = (deg: number): number => (deg * Math.PI) / 180;
 
 const MARKS: Readonly<Record<MarkType, (f: Frame) => MarkShape>> = {
   underline: ({ x0, x1, y1, h, next, off }) => {
-    const ya = y1 + h * 0.02 + off(h * 0.08);
-    const yb = y1 - h * 0.04 + off(h * 0.08);
-    const sag = h * (0.04 + next() * 0.05);
+    const ya = y1 - h * 0.065 + off(h * 0.055);
+    const yb = y1 - h * 0.095 + off(h * 0.055);
+    const sag = h * (0.036 + next() * 0.054);
     const points = line(120, (u) => [x0 - h * 0.12 + (x1 - x0 + h * 0.3) * u, ya + (yb - ya) * u + sag * Math.sin(Math.PI * u)]);
-    return { strokes: [{ points, end: "harai" }], radius: Math.max(h * 0.075, 2.2) };
+    return { strokes: [{ points, end: "harai", dry: [0.08, 0.52] }], radius: Math.max(h * 0.076, 2.2) };
   },
   strike: ({ x0, y0, w, h, off }) => {
     const ya = y0 + h * 0.58 + off(h * 0.06);
@@ -54,31 +54,32 @@ const MARKS: Readonly<Record<MarkType, (f: Frame) => MarkShape>> = {
   circle: ({ x0, y0, x1, y1, w, h, next, off }) => {
     const cx = (x0 + x1) / 2;
     const cy = (y0 + y1) / 2 + h * 0.03;
-    const rx = w / 2 + h * 0.3;
-    const ry = h / 2 + h * 0.2;
-    const start = rad(200 + off(30));
-    const sweep = rad(375 + off(20));
-    const tilt = rad(-4 + off(6));
+    const rx = w / 2 + h * 0.14;
+    const ry = h * 0.58;
+    const start = rad(128 + off(24));
+    const sweep = rad(394 + off(16));
+    const tilt = rad(-3 + off(4)) * Math.min(1, 3 * h / w);
     const phase = next() * 6;
     const points = line(240, (u) => {
       const a = start + sweep * u;
-      const k = 1 + 0.03 * Math.sin(a * 2 + phase) + 0.04 * u;
-      const ex = rx * k * Math.cos(a);
+      const k = 1 + 0.021 * Math.sin(a * 2 + phase) + 0.036 * u;
+      const ex = (rx + Math.min(rx, h * 2) * (k - 1)) * Math.cos(a);
       const ey = ry * k * Math.sin(a);
       return [cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), cy + ex * Math.sin(tilt) + ey * Math.cos(tilt)];
     });
-    return { strokes: [{ points, end: "harai", dry: [0.02, 0.3] }], radius: Math.max(h * 0.05, 2.2) };
+    return { strokes: [{ points, end: "harai", dry: [0.03, 0.5] }], radius: Math.max(h * 0.066, 2.2) };
   },
   // Drawn like 口: the left side, then the top and right in one stroke, then the bottom.
   box: ({ x0, y0, x1, y1, h, off }) => {
     const e = h * 0.08;
-    const L = x0 - h * 0.3 + off(e);
-    const R = x1 + h * 0.3 + off(e);
-    const T = y0 - h * 0.12 + off(e);
-    const B = y1 + h * 0.12 + off(e);
+    const L = x0 - h * 0.16 + off(e);
+    const R = x1 + h * 0.16 + off(e);
+    const T = y0 + h * 0.04 + off(e);
+    const B = y1 - h * 0.04 + off(e);
+    const corner: Point = [R, T + off(e)];
     const strokes: Stroke[] = [
       { points: segment([L, T], [L + off(e), B + e], 60), end: "tome" },
-      { points: [...segment([L, T], [R, T + off(e)], 80), ...segment([R, T], [R + off(e), B], 60).slice(1)], end: "hane" },
+      { points: [...segment([L, T], corner, 80), ...segment(corner, [R + off(e), B], 60).slice(1)], end: "hane" },
       { points: segment([L, B], [R + e, B + off(e)], 80), end: "tome" },
     ];
     return { strokes, radius: Math.max(h * 0.06, 2) };
@@ -112,31 +113,47 @@ export interface MarkOptions {
  * The word is measured when it comes into view. Returns the cleanup, which removes the mark.
  */
 export function paintMark(element: HTMLElement, type: MarkType, options: MarkOptions = {}): () => void {
-  const canvas = document.createElement("canvas");
-  canvas.setAttribute("aria-hidden", "true");
-  const place = (): MarkShape & { width: number; height: number } => {
-    const { width: w, height: h } = element.getBoundingClientRect();
+  let stop: (() => void) | undefined;
+  let previous = "";
+  const fit = (): void => {
+    const { width: w, height: lineHeight } = element.getBoundingClientRect();
+    const h = Math.min(lineHeight, parseFloat(getComputedStyle(element).fontSize) * 1.15);
+    const size = [w, h, lineHeight].join("/");
+    if (!w || !h || previous === size) return;
+    previous = size;
+    const delay = stop ? 0 : options.delay;
+    stop?.();
     const pad = markPad(h);
     const width = w + 2 * pad;
     const height = h + 2 * pad;
-    const behind = type === "highlight" ? "z-index:-1;opacity:0.32;" : "";
-    canvas.style.cssText = `position:absolute;left:${String(-pad)}px;top:${String(-pad)}px;width:${String(width)}px;height:${String(height)}px;pointer-events:none;${behind}`;
-    return { ...markStrokes(type, w, h, options.seed ?? 1), width, height };
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    const behind = type === "highlight" ? "z-index:-1;opacity:0.36;" : "";
+    canvas.style.cssText = `position:absolute;left:${String(-pad)}px;top:${String((lineHeight - h) / 2 - pad)}px;width:${String(width)}px;height:${String(height)}px;pointer-events:none;${behind}`;
+    element.append(canvas);
+    const release = playCanvas(canvas, () => {
+      const { strokes, radius } = markStrokes(type, w, h, options.seed ?? 1);
+      return strokePainter(canvas, { box: [0, 0, width, height], strokes }, {
+        weight: radius / width, contrast: 0.26, bleed: 0.065,
+        color: options.color ?? "#d8001a", speed: options.speed ?? 1.35,
+      });
+    }, delay);
+    stop = (): void => {
+      release();
+      canvas.remove();
+    };
   };
-  place();
-  element.append(canvas);
-  const stop = playCanvas(
-    canvas,
-    () => {
-      // Measured again now: web fonts have usually loaded by the time the word is in view.
-      const { strokes, radius, width, height } = place();
-      const art = { box: [0, 0, width, height] as const, strokes };
-      return strokePainter(canvas, art, { weight: radius / width, contrast: 0.25, bleed: 0.04, color: options.color ?? "#d8001a", speed: options.speed });
-    },
-    options.delay ?? 0,
-  );
+  // Inline spans have no ResizeObserver box. Keep their baseline and restore
+  // the original display on teardown for callers using the DOM API.
+  const display = element.style.display;
+  const inline = getComputedStyle(element).display === "inline";
+  if (inline) element.style.display = "inline-block";
+  const observer = new ResizeObserver(fit);
+  observer.observe(element);
+  fit();
   return () => {
-    stop();
-    canvas.remove();
+    observer.disconnect();
+    stop?.();
+    if (inline) element.style.display = display;
   };
 }
