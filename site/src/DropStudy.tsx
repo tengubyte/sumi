@@ -30,6 +30,7 @@ const KINDS: readonly (readonly [DropKind, string])[] = [
   ["bloom", "Bloom"],
   ["drip", "Drip"],
   ["ring", "Ring"],
+  ["tarashikomi", "Tarashikomi"],
 ];
 
 const near = (n: number): number => Math.round(n * 100) / 100;
@@ -63,8 +64,7 @@ export function DropStudy({ dark }: { readonly dark: boolean }): JSX.Element {
       </p>
       <p>
         From above, the ink lands on washi as a drop, a splash, a brush flick, a dry-brush spray, a grey bloom, a
-        drip that runs or a ring that dries dark at its edge. Satellite drops skid as they land, so their tails
-        point away from it, and a grey halo wicks into the paper fibres after the black. Every frame comes
+        drip that runs or a ring that dries dark at its edge. In Tarashikomi, a second pool of pigment sinks into the wet wash and spreads along its folds. Every frame comes
         straight from the time, the last one included.
       </p>
       <div className="controls">

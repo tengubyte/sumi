@@ -58,32 +58,22 @@ export const WET_INK = {
   float body = smin(head, runs, R * 0.15) + rough;
   float d = min(body, satellites(v, R, s, 12.0, 0.45, 1.0, 2.2, 0.27, age, 0.0, TAU, px) + rough * 0.3);
   return shade(p, d, body, R, s, thin, R * 0.2, age, fib, aa);`,
-  // As the drop dries, the pigment rides out to the pinned edge and the middle pales. The edge is no
-  // circle, and the line it leaves is thick where the ink pooled, a hair elsewhere and broken in places,
-  // with beads along it and the fainter line of an earlier edge inside.
+  // Pigment migrates to a pinned contact line. Uneven loading leaves a
+  // translucent centre and receding, incomplete tide marks.
   ring: `
-  if (far > R * 3.0) return 0.0;
-  vec2 w = v + R * 0.22 * warp2(v / R * 0.8 + s);
-  float wr = length(w);
-  vec2 n = w / max(wr, 1e-6);
-  float edgeR = R * (1.0 + 0.1 * (noise2(n * 1.6 + s) - 0.5) + 0.04 * (noise2(n * 7.0 + s) - 0.5)) * grow;
-  float dry = smoothstep(0.3, 1.8, age);
-  float gap = smoothstep(0.52, 0.74, noise2(n * 2.6 + s * 4.0));
-  float band = R * (0.012 + 0.15 * pow(noise2(n * 2.2 + s * 2.0), 2.5)) * (0.45 + 0.55 * dry) * (1.0 - gap);
-  float rimD = abs(wr - edgeR + band) - band + gap * 3.0 * px;
-  for (int i = 0; i < 4; i++) {
-    float fi = float(i);
-    float a = TAU * hash2(vec2(fi + 60.0, s));
-    vec2 at = vec2(cos(a), sin(a));
-    float hb = hash2(vec2(s, fi + 60.0));
-    at *= R * (1.0 + 0.1 * (noise2(at * 1.6 + s) - 0.5)) * grow;
-    rimD = smin(rimD, length(w - at) - R * (0.03 + 0.08 * hb * hb) * dry, R * 0.03);
-  }
-  rimD += rough * 0.5;
-  float d = min(rimD, satellites(v, R, s, 14.0, 0.5, 1.15, 2.3, 0.2, age, 0.0, TAU, px));
-  float within = smoothstep(aa, -aa, wr - edgeR);
-  float inside = (mix(0.45, 0.04, dry) * (0.6 + 0.8 * fbm(p * 14.0 + s)) + 0.12 * dry * smoothstep(0.45, 0.7, fbm(p / R * 2.0 + s))) * within;
-  float earlier = abs(wr - edgeR * (0.76 + 0.1 * noise2(n * 3.0 + s + 5.0))) - R * 0.01;
-  float tide = 0.3 * dry * smoothstep(aa, -aa, earlier) * smoothstep(0.4, 0.6, noise2(n * 3.4 + s * 6.0));
-  return max(shade(p, d, rimD, R, s, 0.5, R * 0.15, age, fib, aa), max(inside, tide));`,
+  if (far > R * 2.0 || age <= 0.0) return 0.0;
+  vec2 q = v / R;
+  vec2 w = q + 0.31 * warp2(q * 1.1 + s);
+  float dry = smoothstep(0.18, 2.55, age);
+  float d = blot(w, grow, s, 0.18, 0.055) + 0.5 * rough / R;
+  float grain = fbm(q * 3.4 + s);
+  float pool = smoothstep(0.21, 0.79, noise2(q * 1.36 + s));
+  float width = 0.034 + 0.145 * pool * pool + 0.035 * grain;
+  float rim = exp(-abs(d + width * 0.25) / width);
+  float tide = abs(d + 0.21 + 0.24 * (grain - 0.5));
+  float line = exp(-tide * 68.0) * smoothstep(0.39, 0.63, grain);
+  float tone = mix(0.66, 0.035 + grain * 0.15, dry) + dry * (1.42 * rim + 0.64 * line);
+  float inside = 1.0 - smoothstep(-aa / R, aa / R, d);
+  float wick = exp(-max(0.0, d) * 23.0) * fib * dry * 0.42;
+  return mix(wick, clamp01(tone * (0.76 + 0.39 * fib)), inside);`,
 } as const;

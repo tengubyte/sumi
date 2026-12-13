@@ -10,7 +10,7 @@ import { coverProgram, drawCover, fitCanvas } from "./webgl.js";
 export type Drop = readonly [x: number, y: number, start?: number, color?: Hex];
 
 /** What lands on the paper in the top view. */
-export type DropKind = "drop" | "splash" | "flick" | "spray" | "bloom" | "drip" | "ring";
+export type DropKind = "drop" | "splash" | "flick" | "spray" | "bloom" | "drip" | "ring" | "tarashikomi";
 
 // Each kind's radius at size 1 (a share of the canvas height), the way it travels in degrees, and where one
 // drop lands by default.
@@ -21,6 +21,7 @@ const SPLATTER: Readonly<Record<DropKind, { readonly radius: number; readonly an
   spray: { radius: 0.1, angle: 0, at: [0.5, 0.5] },
   bloom: { radius: 0.22, angle: 0, at: [0.5, 0.5] },
   drip: { radius: 0.08, angle: 90, at: [0.5, 0.2] },
+  tarashikomi: { radius: 0.27, angle: 0, at: [0.5, 0.5] },
   ring: { radius: 0.15, angle: 0, at: [0.5, 0.5] },
 };
 
@@ -109,7 +110,7 @@ export function dropPainter(canvas: HTMLCanvasElement, options: DropOptions = {}
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
   if (!gl) return null;
   if (options.view === "top") {
-    // A kind from plain JavaScript that is not one of the seven lands as a splash.
+    // A kind from plain JavaScript that is not a supported kind lands as a splash.
     const kind = options.kind !== undefined && Object.hasOwn(SPLATTER, options.kind) ? options.kind : "splash";
     const splatter = SPLATTER[kind];
     const drops = (options.drops ?? [splatter.at]).slice(0, 3);

@@ -1,3 +1,4 @@
+import { Kasane, Yoin } from "./Editions";
 import { useEffect, useLayoutEffect, useRef, type JSX } from "react";
 import { Docs } from "./Docs";
 import { DOC_PAGES, DOCS } from "./docPages";
@@ -9,7 +10,7 @@ import { rememberedScroll, usePath } from "./router";
 import { ShowcaseList } from "./Showcase";
 import { Aizome, Shodo } from "./Studios";
 import { Mori, Tsugi } from "./Visits";
-import { AIZOME, MORI, TSUGI, PROJECTS, SHODO, SHOWCASE, SUMIGANE, TSUKIMI } from "./showcases";
+import { AIZOME, KASANE, YOIN, MORI, TSUGI, PROJECTS, SHODO, SHOWCASE, SUMIGANE, TSUKIMI } from "./showcases";
 import { Sumigane } from "./Sumigane";
 import { Tsukimi } from "./Tsukimi";
 
@@ -59,6 +60,8 @@ export function App(): JSX.Element {
   }, [path]);
 
   // Each showcase stands as its own site, with its own header and footer.
+  if (path === KASANE.path) return <Kasane />;
+  if (path === YOIN.path) return <Yoin />;
   if (path === MORI.path) return <Mori />;
   if (path === TSUGI.path) return <Tsugi />;
   if (path === AIZOME.path) return <Aizome />;
