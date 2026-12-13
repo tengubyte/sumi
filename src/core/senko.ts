@@ -1,7 +1,8 @@
+import { sparkRenderer } from "./senkoRenderer.js";
 import { loopInView, prefersReducedMotion, type CanvasPainter } from "./play.js";
 import { random } from "./random.js";
 import { SENKO_FRAGMENT } from "./senkoGlsl.js";
-import { coverProgram, drawCover, fitCanvas } from "./webgl.js";
+import { COVER_VERTEX, drawCover, fitCanvas, linkProgram } from "./webgl.js";
 
 export interface SenkoOptions {
   /** How far the load has come, 0 to 1. Leave it out and the sparkler burns down by itself over `duration`. */
@@ -29,14 +30,25 @@ export const DROP_SECONDS = 0.6;
 export function senkoPainter(canvas: HTMLCanvasElement, state: (seconds: number) => readonly [progress: number, fall: number], seed = 1, still = false): CanvasPainter | null {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
   if (!gl) return null;
-  const at = coverProgram(gl, SENKO_FRAGMENT);
-  if (!at) return null;
+  const program = linkProgram(gl, COVER_VERTEX, SENKO_FRAGMENT);
+  const sparks = sparkRenderer(gl, seed);
+  if (!program || !sparks) return null;
+  gl.useProgram(program);
+  const quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const corner = gl.getAttribLocation(program, "corner");
+  const at = (name: string): WebGLUniformLocation | null => gl.getUniformLocation(program, name);
   gl.uniform1f(at("seed"), random(seed)() * 50);
   const [uSize, uCss, uTime, uProgress, uFall] = [at("size"), at("css"), at("time"), at("progress"), at("fall")];
   return {
     duration: Infinity,
     draw(seconds) {
       fitCanvas(gl, canvas);
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
       const [progress, fall] = state(seconds);
       gl.uniform2f(uSize, canvas.width, canvas.height);
       gl.uniform1f(uCss, 1 / Math.max(canvas.clientHeight, 1));
@@ -45,6 +57,7 @@ export function senkoPainter(canvas: HTMLCanvasElement, state: (seconds: number)
       gl.uniform1f(uProgress, progress);
       gl.uniform1f(uFall, still && fall >= 0 ? DROP_SECONDS : fall);
       drawCover(gl);
+      if (fall < 0) sparks(still ? 3.3 : seconds, progress, Math.max(1, canvas.clientHeight));
     },
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();

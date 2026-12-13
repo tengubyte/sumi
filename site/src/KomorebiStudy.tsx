@@ -18,9 +18,8 @@ export function KomorebiStudy(): JSX.Element {
       stage={<Komorebi seed={seed} speed={speed} follow={follow} style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 10 }} />}
     >
       <p>
-        Komorebi (木漏れ日) is sunlight through leaves. Each gap in the high leaves works as a pinhole, so the light
-        it lets through is an image of the sun: every disk from one layer is the same size, and a wider gap only
-        makes it brighter. Leaves close to the paper throw light in the ragged shapes of their gaps.
+        Komorebi (木漏れ日) is sunlight filtering through leaves. Small gaps high in the canopy project
+        soft discs of sunlight. Closer branches break up the light with sharper shadows.
       </p>
       <p>
         Wind sways the gaps and opens and shuts them. Move the pointer across and down the page to turn and lower

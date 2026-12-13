@@ -14,6 +14,7 @@ interface Unroll {
 
 /** Sets up the unroll on `canvas` once it is in view and plays it once, unless motion is reduced. */
 function useUnroll(canvas: RefObject<HTMLCanvasElement | null>): Unroll {
+  const current = useRef(1);
   const painter = useRef<Unroller | null>(null);
   const stopPlay = useRef<() => void>(() => undefined);
   const [bend, setBend] = useState(1);
@@ -21,8 +22,9 @@ function useUnroll(canvas: RefObject<HTMLCanvasElement | null>): Unroll {
 
   const play = useCallback((): void => {
     stopPlay.current();
+    setBend(1);
     stopPlay.current = playClock(1.8, 0.3, (s) => {
-      setBend(Math.round((1 - smooth(s / 1.8)) * 100) / 100);
+      setBend(1 - smooth(s / 1.8));
     });
   }, []);
 
@@ -36,8 +38,12 @@ function useUnroll(canvas: RefObject<HTMLCanvasElement | null>): Unroll {
     if (!surface) return;
     const art = new Image();
     art.src = "/art/enso.webp";
+    let active = true;
+    const observer = new ResizeObserver(() => painter.current?.draw(current.current));
+    observer.observe(surface);
     const stop = onceInView(surface, () => {
       void art.decode().then(() => {
+        if (!active) return;
         painter.current = unroller(surface, art);
         if (!painter.current) return;
         setReady(true);
@@ -46,6 +52,8 @@ function useUnroll(canvas: RefObject<HTMLCanvasElement | null>): Unroll {
       return undefined;
     });
     return () => {
+      active = false;
+      observer.disconnect();
       stop();
       stopPlay.current();
       painter.current?.dispose();
@@ -54,6 +62,7 @@ function useUnroll(canvas: RefObject<HTMLCanvasElement | null>): Unroll {
   }, [canvas, play]);
 
   useEffect(() => {
+    current.current = bend;
     if (ready) painter.current?.draw(bend);
   }, [bend, ready]);
 
@@ -77,14 +86,14 @@ export function UnrollStudy(): JSX.Element {
         the brush did: the pressed start, the bristle streaks along the travel and the dry split ends.
       </p>
       <p>
-        The stroke keeps its length as it straightens, which is why the band is more than twice as wide as the
+        One end lays flat while the rest keeps its curl. The stroke keeps its length, so the band is more than twice as wide as the
         ring. This demo lives on this page only; the package paints the band you get.
       </p>
       <div className="controls">
         <button type="button" className="primary" onClick={play} disabled={!ready}>
           Unroll
         </button>
-        <Range label="Bend" value={bend} min={0} max={1} step={0.01} onChange={scrub} />
+        <Range label="Bend" value={Math.round(bend * 100) / 100} min={0} max={1} step={0.01} onChange={scrub} />
       </div>
     </Study>
   );

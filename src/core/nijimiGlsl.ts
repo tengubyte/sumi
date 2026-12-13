@@ -1,80 +1,83 @@
 import { NOISE_GLSL } from "./noiseGlsl.js";
 
-/** The trail's points the shader holds at once. */
-export const TRAIL_POINTS = 64;
+const TRAIL_SHARED = `
+uniform float weight;
+uniform float time;
+varying vec2 paper;
+varying vec2 local;
+varying vec4 stroke;
+varying vec3 clockData;`;
 
-/**
- * A wet brush dragged across washi along `pts`, oldest first: x, y in units of the canvas height (y down)
- * and the second each was laid. Slow strokes lay more ink, a wider, wetter line; fast ones run dry, thin and
- * broken into hair streaks. A pause pools a dot. Water wicks out past the black into the fibres as roughly
- * t^0.45 and its carbon gathers in a darker tide line where it stops. The ink dries lighter, then fades,
- * oldest first, by `life` seconds. Sizes are in CSS px, `css` of the height each, times `weight`.
- */
+/** Limit fragment work to a strip around each stroke and a square for each pool. */
+export const NIJIMI_VERTEX = `
+attribute vec4 startPoint;
+attribute vec4 endPoint;
+attribute vec3 corner;
+uniform vec2 viewport;
+uniform vec2 scroll;
+${TRAIL_SHARED}
+void main() {
+  vec2 delta = endPoint.xy - startPoint.xy;
+  float len = length(delta);
+  vec2 tangent = len > 0.0 ? delta / len : vec2(1.0, 0.0);
+  vec2 normal = vec2(-tangent.y, tangent.x);
+  float pad = weight * (corner.z > 0.0 ? 63.0 : 12.0 + 23.0 * max(startPoint.w, endPoint.w)) + 2.0;
+  local = vec2(mix(-pad, len + pad, corner.x), corner.y * pad);
+  paper = startPoint.xy + tangent * local.x + normal * local.y;
+  stroke = vec4(len, startPoint.w, endPoint.w, corner.z);
+  clockData = vec3(time - startPoint.z, time - endPoint.z, abs(tangent.y));
+  vec2 uv = (paper - scroll) / viewport;
+  gl_Position = vec4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0);
+}`;
+
 export const NIJIMI_FRAGMENT = `
 precision highp float;
-uniform vec2 size;
-uniform float css;
-uniform float time;
 uniform float seed;
 uniform float life;
-uniform float weight;
 uniform vec3 ink;
-uniform vec3 pts[${String(TRAIL_POINTS)}];
-uniform float count;
+uniform float px;
+${TRAIL_SHARED}
 ${NOISE_GLSL}
-float segment(vec2 p, vec2 a, vec2 b, float r) {
-  vec2 pa = p - a;
-  vec2 ba = b - a;
-  float h = clamp01(dot(pa, ba) / max(dot(ba, ba), 1e-12));
-  return length(pa - ba * h) - r;
-}
-// Washi fibres: fine streaks in two directions, in CSS px.
-float fibres(vec2 q) {
-  float a = noise2(vec2(q.x * 0.075 + q.y * 0.0225, q.y * 0.7 - q.x * 0.1));
-  float b = noise2(vec2(q.y * 0.075 - q.x * 0.0175, q.x * 0.65 + q.y * 0.0875));
-  return max(a, b);
-}
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size.y;
-  vec2 q = p / css;
-  float px = 1.0 / size.y;
-  float fib = fibres(q);
-  float body = 0.0;
-  float bodyAge = 1e3;
-  float halo = 0.0;
-  // No stroke reaches further than its widest pool and halo.
-  float far = 58.0 * weight * css;
-  for (int i = 0; i < ${String(TRAIL_POINTS - 1)}; i++) {
-    if (float(i) >= count - 1.0) break;
-    vec3 a = pts[i];
-    vec3 b = pts[i + 1];
-    if (time - b.z > life || segment(p, a.xy, b.xy, far) > 0.0) continue;
-    float dt = max(b.z - a.z, 1.0 / 240.0);
-    float moved = length(b.xy - a.xy);
-    // Ink carried at this speed, in CSS px a second: a slow stroke is loaded, a fast one dry.
-    float load = clamp(1.15 - moved / css / dt * 0.0011, 0.12, 1.0);
-    // Resting on a spot keeps ink flowing into it.
-    float pool = clamp((dt - 0.05) / 0.5, 0.0, 1.0) * step(moved, 2.0 * css);
-    float w = (1.6 + 4.2 * load + 7.0 * pool) * 0.9 * weight * css;
-    float d = segment(p, a.xy, b.xy, w) + (noise2(q * 0.4 + seed) - 0.5) * 0.64 * css;
-    // The ink's age runs along the segment, so the trail fades smoothly, not segment by segment.
-    vec2 ba = b.xy - a.xy;
-    float along = clamp01(dot(p - a.xy, ba) / max(dot(ba, ba), 1e-12));
-    float age = time - mix(a.z, b.z, along);
-    // A dry stroke breaks into streaks along its way, as the hairs run out of ink one by one.
-    vec2 dir = ba / max(moved, 1e-6);
-    float across = dot(p - a.xy, vec2(-dir.y, dir.x)) / max(w, 1e-6);
-    float hairs = noise2(vec2(across * 3.2 + seed, dot(q, dir) * 0.045));
-    float cover = smoothstep(px, -px, d) * mix(1.0, smoothstep(0.35, 0.6, hairs), smoothstep(0.55, 0.15, load));
-    float reach = (1.5 + 11.0 * load * load + 20.0 * pool) * 0.9 * weight * css * pow(clamp01(age / 1.4), 0.45);
-    float edge = reach * (0.25 + 1.3 * fib) - d;
-    float wick = smoothstep(-px, px, edge) * (0.65 + 0.35 * smoothstep(3.0 * px, 0.0, edge)) * step(0.0, d);
-    float fade = 1.0 - smoothstep(life * 0.55, life, age);
-    if (cover * fade > body) { body = cover * fade; bodyAge = age; }
-    halo = max(halo, wick * (0.45 + 0.55 * load) * fade);
-  }
-  // Wet sumi is near black and dries a little lighter; the halo is the grey the water carried.
-  float a = max(body * mix(0.92, 0.72, smoothstep(0.0, 1.4, bodyAge)), halo * 0.22);
-  gl_FragColor = vec4(ink * a, a);
+  float t = clamp01(local.x / max(stroke.x, 0.001));
+  float age = max(0.0, mix(clockData.x, clockData.y, t) - stroke.w);
+  if (age >= life) discard;
+  float wet = mix(stroke.y, stroke.z, t);
+  float pool = smoothstep(0.045, 1.28, stroke.w);
+  wet = mix(wet, 1.0, pool);
+  float radius = (3.3 + 6.7 * wet + 5.4 * pool) * (0.87 + 0.13 * clockData.z);
+  float spread = pow(clamp01((age + stroke.w) / 1.35), 0.45);
+  float reach = (1.4 + 12.0 * wet * wet + 11.0 * pool) * spread;
+  vec2 d = vec2(local.x - t * stroke.x, local.y) / weight;
+  float r = length(d);
+  if (r > radius + reach * 1.5 + 2.0 + 9.0 * pool) discard;
+
+  // The paper is stationary. Broad patches draw in water at different rates
+  // while short fibres pull narrow veins beyond the wash.
+  vec2 p = paper + seed;
+  float grain = noise2(p * 0.79) - 0.5;
+  float fibre = noise2(vec2(p.x * 0.14 + p.y * 0.07, p.y * 0.61 - p.x * 0.22)) - 0.5;
+  float pulp = fbm(p * 0.075) - 0.48;
+  float tooth = 0.55 * grain + 0.55 * fibre + 1.4 * pulp;
+  // Channels follow the grain outwards from a resting brush.
+  vec2 direction = d / max(r, 0.01);
+  float channels = noise2(direction * 4.2 + seed) - 0.5;
+  float dist = r - radius - tooth * (1.1 + 3.8 * pool) - 7.0 * pool * channels;
+  float aa = px / weight;
+  float lane = d.y / radius;
+  float hair = noise2(vec2(lane * 2.85 + seed, 0.027 * (paper.x + paper.y)));
+  float dry = (1.0 - wet) * (0.33 + 0.44 * abs(lane));
+  float bristles = smoothstep(dry - 0.12, dry + 0.09, hair + 0.23 * grain);
+  float core = (1.0 - smoothstep(-aa, aa, dist)) * mix(bristles, 1.0, smoothstep(0.2, 0.78, wet));
+  core *= 0.93 + 0.1 * hair + 0.065 * tooth;
+
+  float front = max(0.1, reach * clamp(0.78 + 1.44 * pulp + 0.33 * fibre + pool * channels * 0.86, 0.2, 1.42));
+  float wash = (1.0 - smoothstep(-aa, front, dist)) * (0.32 + 0.57 * wet + 0.16 * pool);
+  float rim = 1.0 - smoothstep(0.0, 1.3 + aa, abs(dist - front));
+  wash += rim * spread * wet * (0.13 + 0.12 * tooth);
+  wash *= (0.84 + 0.32 * pulp + 0.31 * grain) * wet;
+  float fade = 1.0 - smoothstep(0.4 * life, life, age);
+  float alpha = clamp01(max(core * (1.0 - 0.2 * spread * (1.0 - pool)), wash)) * fade;
+  gl_FragColor = vec4(ink * alpha, alpha);
 }`;

@@ -26,11 +26,30 @@ const SWEEPS = {
   float across = length(d);`,
   // Left to right. Scaled so a band's bristle lines are about as fine as the ring's.
   line: `
-  float along = uv.x;
+  // The loaded centre advances ahead of the split hairs at the edges.
+  float arc = (uv.y - 0.5) * (uv.y - 0.5);
+  float fan = noise(uv.y * 7.0 + progress * 1.6) - 0.5;
+  float along = uv.x + (arc * 0.36 + fan * 0.12 - 0.034) * sin(progress * 3.14159);
   float across = uv.y * 0.2;`,
 } as const;
 
 export type Sweep = keyof typeof SWEEPS;
+
+// A ring opens by angle. The brush belly advances before the two edges,
+// and the hairs curve in bundles as the wrist turns. Keep the line sweep independent.
+const RING_HEAD = `
+  float lane = across + 0.009 * sin(12.0 * along + across * 23.0);
+  float bundle = noise(lane * 45.0 + 4.7);
+  float fibre = noise(lane * 342.0);
+  float pressure = sin(3.14159 * progress);
+  float belly = 1.0 - smoothstep(0.015, 0.136, abs(across - 0.383));
+  float drag = 0.047 * (belly - 0.5) + 0.072 * (bundle - 0.5) + 0.049 * (fibre - 0.5);
+  float gap = progress * 1.13 - 0.008 + drag * pressure - along;
+  float shown = smoothstep(0.0, 0.003, gap);
+  float wet = 1.0 - smoothstep(0.0, 0.107, gap);
+  float streak = smoothstep(0.12, 0.58, 0.7 * fibre + 0.3 * bundle);
+  shown *= mix(1.0, streak, wet * 0.8);
+  gl_FragColor = vec4(ink.rgb * (1.0 - wet * (0.19 + 0.34 * bundle)), ink.a) * shown;`;
 
 const fragment = (sweep: Sweep): string => `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -59,6 +78,7 @@ float noise(float x) {
 void main() {
   vec4 ink = texture2D(art, uv);
   ${SWEEPS[sweep]}
+  ${sweep === "ring" ? RING_HEAD : `
   // Noise that changes across the stroke but not along it, so each bristle line reaches its own
   // distance and the front frays like a brush instead of cutting straight.
   float bristle = 0.65 * noise(across * 420.0) + 0.35 * noise(across * 90.0 + 7.0);
@@ -68,7 +88,7 @@ void main() {
   float shown = 1.0 - smoothstep(front - 0.01, front, along);
   // Ink just laid down at the front is still wet, so it reads darker.
   float wet = smoothstep(front - 0.09, front, along) * shown;
-  gl_FragColor = vec4(ink.rgb * (1.0 - 0.45 * wet), ink.a) * shown;
+  gl_FragColor = vec4(ink.rgb * (1.0 - 0.45 * wet), ink.a) * shown;`}
 }`;
 
 /**

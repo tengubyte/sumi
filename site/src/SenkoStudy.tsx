@@ -9,14 +9,14 @@ function Sparkler({ load }: { readonly load: boolean }): JSX.Element {
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
   useEffect(() => {
-    if (!load) return;
+    if (!load || done) return;
     const timer = setInterval(() => {
       setProgress((p) => Math.min(p + (Math.random() < 0.15 ? 0 : Math.random() * 0.035), 1));
     }, 100);
     return () => {
       clearInterval(timer);
     };
-  }, [load]);
+  }, [load, done]);
   return (
     <div className="night senko-stage">
       <SenkoHanabi progress={load ? progress : undefined} label="Loading" onDone={() => { setDone(true); }} style={{ width: "100%", maxWidth: 320, aspectRatio: "1", margin: "0 auto" }} />

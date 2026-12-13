@@ -5,7 +5,7 @@ import { fitCanvas, linkProgram } from "./webgl.js";
 export type Hex = `#${string}`;
 
 export interface SplatShape {
-  /** Changes every finger, bead and droplet. Default 3.7. */
+  /** Changes the pool, torn edges and droplets. Default 3.7. */
   readonly seed?: number | undefined;
   /** Direction the ink travels, in degrees clockwise from pointing right. Default 160 (left and a little down). */
   readonly angle?: number | undefined;
@@ -47,19 +47,12 @@ export function splatUniforms(width: number, height: number, shape: SplatShape):
   const turn = rad(angle);
   const cx = x * width;
   const cy = y * height;
-  // The second splat lands a little behind the first and turns a little further.
-  const back = rad(angle - 160);
-  const bx = 10 * unit * Math.cos(back) + 8 * unit * Math.sin(back);
-  const by = 10 * unit * Math.sin(back) - 8 * unit * Math.cos(back);
   return {
     R0: [cx, cy, turn, radius],
-    R1: [seed, 2.4, 12],
-    R2: [16, 0.9, 1.3, 0.06],
-    K0: underColor === null ? [0, 0, 0, 0] : [cx + bx, cy + by, turn + rad(6), unit * 26],
-    K1: [seed * 2.19, 2, 8],
-    K2: [6, 0.7, 1.1, 0],
-    M0: [cx, cy, turn, 0.55],
-    M1: [330 * unit, 9, Math.min(Math.max(mist, 0), 1), 0.05],
+    // The lighter wash trails on one side of the main impact.
+    K0: underColor === null ? [0, 0, 0, 0] : [cx, cy, turn + rad(24), radius * 0.82],
+    M1: [330 * unit, Math.max(5 * unit, 2), Math.min(Math.max(mist, 0), 1), 0.05],
+    seed: [seed],
   };
 }
 
@@ -79,7 +72,6 @@ export function splatPainter(canvas: HTMLCanvasElement, shape: SplatShape = {}):
   const at = (name: string): WebGLUniformLocation | null => gl.getUniformLocation(program, name);
   const ink = rgb(shape.color ?? "#d8001a");
   gl.uniform3fv(at("ink"), ink);
-  // Single-colour mist specks fall back to the main ink.
   gl.uniform3fv(at("under"), shape.underColor === null ? ink : rgb(shape.underColor ?? "#161314"));
   return {
     draw(time) {
@@ -88,7 +80,7 @@ export function splatPainter(canvas: HTMLCanvasElement, shape: SplatShape = {}):
       gl.uniform2f(at("size"), canvas.clientWidth, canvas.clientHeight);
       gl.uniform1f(at("time"), time);
       for (const [name, value] of Object.entries(splatUniforms(canvas.clientWidth, canvas.clientHeight, shape))) {
-        if (value.length === 3) gl.uniform3fv(at(name), value);
+        if (value.length === 1) gl.uniform1fv(at(name), value);
         else gl.uniform4fv(at(name), value);
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);

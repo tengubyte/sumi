@@ -26,10 +26,8 @@ export function FireStudy({ dark }: { readonly dark: boolean }): JSX.Element {
       stage={<div className={look === "night" ? "night" : "paper"}>{fire}</div>}
     >
       <p>
-        Fire as the Blue Fudo of Shōren-in paints it, with the banding of the Heiji scroll. The flame has no
-        outline. It is plumes of strands, like hair in a wind: each strand has a pale middle that shades to red at
-        its sides, the strands part into points of their own at the top, and the whole fire leans the way the wind
-        blows. Three sheets of plumes stand one behind another, and slow whorls curl the strands.
+        Three layers of flame rise together. The pale cores burn low while taller red tongues curl in the
+        wind. Small eddies split the tips and leave gaps where the darker flames show through.
       </p>
       <p>
         It burns along the bottom edge, round a character, or round the outline of a picture with a transparent

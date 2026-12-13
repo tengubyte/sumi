@@ -31,13 +31,12 @@ export function SplatStudy({ dark }: { readonly dark: boolean }): JSX.Element {
       }
     >
       <p>
-        The splat is drawn in code: a pool with fingers that grow longest along the throw, beads off their tips,
-        droplets that streak while they fly and skid when they land, a smaller second ink under it, and a fine
-        mist.
+        Ink spreads from the impact into a thin sheet. Gaps open as it stretches, leaving separate pools
+        and a fine spray. The rims stay dark as the ink soaks into the paper.
       </p>
       <p>
-        Every seed gives a different splat. With the pool past the edge of the canvas, as here, only the fingers
-        and drops reach in.
+        The impact starts just outside the right edge. Change the seed to vary the shapes, or turn off
+        the second ink to see the first layer on its own.
       </p>
       <div className="controls">
         <button type="button" className="primary" onClick={shuffle}>

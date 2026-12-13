@@ -1,3 +1,5 @@
+import { NOISE_GLSL } from "./noiseGlsl.js";
+
 /** Places the ribbon from art units into the view box (x, y, width, height), y down. */
 export const BRUSH_VERTEX = `
 attribute vec2 pos;
@@ -45,6 +47,7 @@ varying float vAcross;
 varying float vRadius;
 varying vec2 vEnds;
 
+${NOISE_GLSL}
 // Sine-free hash: sin() of large numbers loses precision on some phone GPUs.
 float hash(float n) {
   n = fract(n * 0.1031);
@@ -65,27 +68,32 @@ void main() {
   float r = length(vec2(over, vAcross));
   float A = a / base;
   float side = step(0.0, vAcross) * 17.0;
-  float w = vRadius * (1.0 + 0.08 * (noise(A * 0.7 + seed + side) - 0.5) + 0.06 * (noise(A * 4.0 + seed * 3.0 + side) - 0.5));
   float v = clamp(vAcross / max(vRadius, 1e-3), -1.0, 1.0);
+  float t = clamp01(a / total);
+  float dry = clamp01(dryness + dryGrow * t * t);
+  float tooth = noise2(gl_FragCoord.xy * vec2(0.62, 0.85)) - 0.5;
+  float pressure = noise(A * 0.44 + side + seed);
+  float w = vRadius * (0.82 + 0.33 * pressure + 0.08 * (noise(A * 3.0 + side) - 0.5));
+  w += tooth * min(px * 1.8, base * 0.16);
 
-  // Bristle lines reach their own distance past the head, so it frays instead of cutting straight.
-  float b = 0.65 * noise(v * bristles + seed * 7.0) + 0.35 * noise(v * bristles * 0.31 + seed * 13.0);
-  float f = front + (b - 0.5) * base * 0.9;
+  // Bent bundles separate as pressure falls. Limit strand frequency at thin tips.
+  float lane = v + 0.11 * (noise(A * 0.58 + seed + v) - 0.5);
+  float strand = lane * min(bristles, base / px * 0.65);
+  float bundle = noise2(vec2(A * 0.53 + seed + 31.4, lane * 5.5 + 23.8));
+  float hair = noise(strand + 12.37 + seed * 7.0);
+  float hold = 0.42 * hair + 0.30 * bundle + 0.28 * noise2(vec2(A, strand * 1.7));
+  float f = front + (hold - 0.5) * base * 1.1;
   float head = f - vRadius + vRadius * sqrt(max(1.0 - v * v, 0.0));
   float shown = 1.0 - smoothstep(head - px, head + px, a);
 
-  float t = clamp(a / total, 0.0, 1.0);
-  float dry = dryness + dryGrow * t * t;
-  dry += 0.35 * dry * smoothstep(0.5, 1.0, abs(v));
-  // Dry gaps are streaks a couple of radii long, not lines the whole length of the stroke.
-  float g = 0.5 * noise(v * bristles * 1.7 + seed * 5.0) + 0.5 * noise(A * 0.5 + v * bristles * 0.6 + seed);
-  float kasure = smoothstep(dry - 0.05, dry + 0.05, g);
-  // Ink pools at the edges as the water soaks in, and the body is never one flat tone.
-  float tone = (0.94 + 0.06 * smoothstep(0.6, 1.0, abs(v))) * (0.94 + 0.06 * noise(A * 1.6 + v * 23.0 + seed));
-
-  float body = smoothstep(w + px, w - px, r) * kasure * tone;
-  // Bleed only in patches, where the paper took up more water.
-  float halo = bleed * smoothstep(w * 1.3 + px, w, r) * smoothstep(0.3, 0.75, noise(A * 0.6 + seed * 2.0 + side)) * (1.0 - min(dry, 1.0));
+  float rim = smoothstep(0.55, 1.0, abs(v));
+  float load = hold + 0.15 * tooth - dry * (0.7 + 0.39 * rim) - rim * 0.11;
+  float coverage = smoothstep(-0.06, 0.11, load);
+  float tone = 0.88 + bundle * 0.12 + 0.04 * hair + rim * 0.04 + tooth * 0.07;
+  // A loaded brush leaves a solid centre until the ink starts running out.
+  coverage = mix(1.0, coverage, smoothstep(0.05, 0.34, dry + rim * 0.22));
+  float body = (1.0 - smoothstep(w - px, w + px, r)) * coverage * clamp01(tone - dry * (0.47 - bundle * 0.4));
+  float halo = bleed * (1.0 - smoothstep(w, w * 1.34 + px, r)) * (1.0 - dry) * (0.7 + tooth);
   float alpha = max(body, halo) * shown;
   if (alpha <= 0.002) discard;
   gl_FragColor = vec4(ink * alpha, alpha);

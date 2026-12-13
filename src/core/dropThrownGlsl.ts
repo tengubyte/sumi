@@ -47,40 +47,36 @@ export const THROWN_INK = {
   float ring = smoothstep(R * 1.5, R * 2.2, far) * smoothstep(R * 5.5, R * 3.0, far);
   d = min(d, specks(p, 1.0 / 120.0, 0.3 * ring * (0.3 + lean) * smoothstep(0.4, 0.7, fbm(p * 7.0 + s)), age, s, px));
   return shade(p, d, body, R, s, 0.15, R * 0.1, age, fib, aa);`,
-  // A short smear where the brush let go, then streaks fanning along the throw, a few thick and most
-  // hair-thin, all curving one way, each ending in a teardrop whose tail points back along the streak.
+  // A single pressure stroke in brush coordinates. Separate the hairs as
+  // pressure drops, leaving paper visible between them along the dry tail.
   flick: `
-  if (far > R * 10.0) return 0.0;
-  vec2 w = v + R * 0.22 * warp2(v / R * 1.4 + s);
-  vec2 dab = vec2(dot(w, u) / 2.6, dot(w, side));
-  vec2 n = dab / max(length(dab), 1e-6);
-  // The bristles leave the paper at the far end of the dab, so that end frays.
-  float body = blot(dab, R * 0.5 * grow, s, 0.3, 0.12) - R * 0.3 * thorns(n, s, 6.0) * smoothstep(-0.3, 0.7, n.x) * grow + rough;
-  float turnSide = hash2(vec2(s, 9.0)) > 0.5 ? 1.0 : -1.0;
-  float lines = 1e4;
-  for (int i = 0; i < 8; i++) {
-    float fi = float(i);
-    float hl = hash2(vec2(s + 11.0, fi + 70.0));
-    float hw = hash2(vec2(fi + 3.0, s + 13.0));
-    vec2 ui = turn(u, (hash2(vec2(fi + 70.0, s)) - 0.5) * 0.9);
-    vec2 si = vec2(-ui.y, ui.x);
-    float len = R * (2.5 + 5.5 * hl);
-    float bend = turnSide * (0.08 + 0.25 * hash2(vec2(s + 17.0, fi * 2.3)));
-    float reach = len * expoOut((age - 0.01) / (0.1 + 0.1 * hl));
-    float rw = R * (0.012 + 0.07 * hw * hw);
-    vec2 prev = ui * R * 0.3;
-    for (int k = 1; k <= 4; k++) {
-      float f = float(k) / 4.0;
-      vec2 next = ui * (R * 0.3 + reach * f) + si * bend * reach * f * f;
-      lines = min(lines, segment(v, prev, next, max(rw * (0.2 + 0.8 * (f - 0.25)), px * 0.5), rw * (0.2 + 0.8 * f)));
-      prev = next;
-    }
-    float rh = R * (0.09 + 0.2 * hw * hw) * smoothstep(0.75, 1.0, reach / len);
-    vec2 tang = normalize(ui + si * 2.0 * bend);
-    lines = smin(lines, segment(v, prev - tang * rh * 2.6, prev, rh * 0.3, rh), R * 0.04);
-  }
-  float d = min(min(body, lines + rough * 0.4), satellites(v, R, s, 10.0, 0.6, 2.0, 9.0, 0.25, age, dirA, 0.9, px) + rough * 0.3);
-  return shade(p, d, body, R, s, 0.25, R * 0.2, age, fib, aa);`,
+  if (far > R * 10.0 || age <= 0.0) return 0.0;
+  vec2 q = vec2(dot(v, u), dot(v, side)) / R;
+  float span = 5.0 + 1.8 * hash2(vec2(s, 7.1));
+  float t = clamp01((q.x + 0.75) / span);
+  float bend = (hash2(vec2(s, 9.0)) > 0.5 ? 1.0 : -1.0) * (0.72 + 0.46 * hash2(vec2(s, 1.3)));
+  float lift = hash2(vec2(3.8, s));
+  float axis = bend * t * (t * (2.2 + 1.8 * lift) - 2.44);
+  axis += 0.28 * sin(6.28 * t) * (hash2(vec2(s, 23.0)) - 0.5);
+  float y = q.y - axis + 0.11 * (noise2(vec2(q.x * 1.3, s)) - 0.5);
+  float press = 0.08 + (0.56 + lift * 0.42) * smoothstep(0.0, 0.14 + 0.25 * lift, t);
+  float width = press * pow(1.0 - t, 0.82);
+  float lane = y / max(0.26, width + 0.36 * t);
+  float hair = noise2(vec2(t * 2.5 + s, lane * 14.0 + t * 1.7));
+  float bundle = noise2(vec2(t * 4.0, lane * 4.1 + s));
+  float tip = 1.0 - pow(1.0 - clamp01(age / 0.21), 2.0);
+  float front = span * tip * (0.73 + 0.34 * hair + 0.14 * bundle) - 0.75;
+  float edge = abs(y) - width - 0.41 * (bundle - 0.5) - 0.22 * (hair - 0.5);
+  float stroke = max(edge, max(-0.75 - q.x, q.x - front));
+  float heel = blot(vec2(q.x + 0.12, y), 0.59 * grow, s, 0.48, 0.21);
+  float d = smin(heel, stroke, 0.14) * R + rough;
+  float load = 0.52 * hair + 0.32 * bundle + 0.16 * fib;
+  float dry = smoothstep(0.05, 0.76, t) * (0.44 + 0.16 * abs(lane));
+  float paint = shade(p, d, d, R, s, 0.4, R * 0.11, age, fib, aa);
+  paint *= smoothstep(dry - 0.07, dry + 0.12, load) * (0.77 + 0.23 * load);
+  float spray = satellites(v, R, s, 24.0, 0.77, 1.3, 8.8, 0.25, age, dirA + bend * 0.04, 1.26, px);
+  float dots = 1.0 - smoothstep(-aa, aa, spray + rough * 0.45);
+  return max(paint, dots * (0.82 + 0.18 * fib));`,
   // A dry brush rubbed off: its ink catches only on the raised fibres, a grain thick in the middle that
   // gives out in patches, with specks thrown round it and no halo.
   spray: `

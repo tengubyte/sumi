@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { komorebiPainter, sunFor } from "./komorebi";
 import { addPoint, type TrailPoint } from "./nijimi";
+import { Trail, TRAIL_CAPACITY, TRAIL_STRIDE, trailVertices } from "./nijimiGeometry";
 import { lightSenko, senkoPainter } from "./senko";
 
 describe("addPoint", () => {
@@ -17,6 +18,37 @@ describe("addPoint", () => {
     expect(kept).toHaveLength(64);
     expect(kept[0]?.[0]).toBe(16 * 20);
     expect(addPoint(kept, [0, 500, 5], 2)).toHaveLength(1);
+  });
+});
+
+describe("Nijimi brush", () => {
+  it("renders the live tip before it reaches the next anchor", () => {
+    const trail = new Trail(2);
+    trail.move(1, 0, 0);
+    trail.move(4, 0, 0.02);
+    expect(trail.frame(0.02).map(([x]) => x)).toEqual([1, 4]);
+  });
+
+  it("feeds a stationary pool, stops on leave and fades completely", () => {
+    const trail = new Trail(2);
+    const data = new Float32Array(TRAIL_CAPACITY);
+    trail.move(10, 10, 0);
+    expect(trailVertices(trail.frame(0.7), data)).toBe(6);
+    expect(data[10]).toBeCloseTo(0.7);
+    trail.leave(0.8);
+    trail.move(200, 10, 1);
+    expect(trailVertices(trail.frame(1), data)).toBe(6);
+    expect(data[10]).toBeCloseTo(0.8);
+    expect(trail.frame(5)).toEqual([]);
+  });
+
+  it("smooths turns, keeps the tip and lays less ink as the brush accelerates", () => {
+    const data = new Float32Array(TRAIL_CAPACITY);
+    const count = trailVertices([[0, 0, 0], [20, 0, 0.2], [20, 30, 0.21]], data);
+    expect(count).toBeGreaterThan(12);
+    const end = (count - 1) * TRAIL_STRIDE;
+    expect(data[end + 5]).toBe(30);
+    expect(data[end + 7]).toBeLessThan(data[3] ?? 0);
   });
 });
 
