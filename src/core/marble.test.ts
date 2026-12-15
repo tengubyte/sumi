@@ -25,6 +25,13 @@ describe("marbleRows", () => {
 });
 
 describe("marblePattern", () => {
+  it("starts bending the bands while ink is still spreading", () => {
+    for (const name of MARBLE_PATTERNS) {
+      const { a, count } = marbleRows(marblePattern(name, 4 / 3), 1, 32);
+      expect(Array.from({ length: count }, (_, i) => a[i * 4])).toContain(2);
+    }
+  });
+
   it("lays every preset out inside the tray and lets it settle in a few seconds", () => {
     for (const name of MARBLE_PATTERNS) {
       const ops = marblePattern(name, 4 / 3);

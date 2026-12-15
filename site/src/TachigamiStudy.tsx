@@ -21,7 +21,7 @@ export function TachigamiStudy({ dark }: { readonly dark: boolean }): JSX.Elemen
     cut === "word" ? (
       <TachigamiText key={key} text="一閃" label="Issen, one flash" mode="apart" font='"Yuji Syuku"' weight={400} textColor={inkFor(dark)} color={RED} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />
     ) : (
-      <Tachigami key={key} src="/art/scene.webp" width={1200} height={800} alt="A red sun over blue hills and cherry blossom" mode={cut} color={dark ? RED : undefined} glint={dark} />
+      <Tachigami key={key} src="/art/scene.webp" width={1200} height={800} alt="A cresting wave towers over three boats with Mount Fuji in the distance" mode={cut} color={dark ? RED : undefined} glint={dark} />
     );
   return (
     <Study id="slash" kanji="断" title="Cut with one slash" what="Tachigami and TachigamiText" stage={stage}>

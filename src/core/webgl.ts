@@ -44,7 +44,7 @@ export function uploadTexture(gl: WebGLRenderingContext, image: TexImageSource, 
  * Matches the canvas buffer to its CSS size at up to 2x density, and to no more than `maxPixels` in all.
  * Returns true when it changed.
  */
-export function fitCanvas(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, maxPixels = Infinity): boolean {
+export function fitBuffer(canvas: HTMLCanvasElement, maxPixels = Infinity): boolean {
   const area = Math.max(canvas.clientWidth * canvas.clientHeight, 1);
   const scale = Math.min(window.devicePixelRatio, 2, Math.sqrt(maxPixels / area));
   const width = Math.max(1, Math.round(canvas.clientWidth * scale));
@@ -52,7 +52,12 @@ export function fitCanvas(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, 
   if (canvas.width === width && canvas.height === height) return false;
   canvas.width = width;
   canvas.height = height;
-  gl.viewport(0, 0, width, height);
+  return true;
+}
+
+export function fitCanvas(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, maxPixels = Infinity): boolean {
+  if (!fitBuffer(canvas, maxPixels)) return false;
+  gl.viewport(0, 0, canvas.width, canvas.height);
   return true;
 }
 

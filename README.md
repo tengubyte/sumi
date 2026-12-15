@@ -16,6 +16,7 @@ Sumi (墨) is the ink of Japanese brush painting. Made by [TenguByte](https://te
 | [Enso](#enso) | Draws an ensō from a seed | [ensō](https://sumi.tengubyte.io/effects#enso) |
 | [Fude](#fude) | A sumi brush the visitor draws with | [draw](https://sumi.tengubyte.io/effects#fude) |
 | [Suminagashi](#suminagashi) | Floats ink on water | [water](https://sumi.tengubyte.io/effects#float) |
+| [Seigaiha](#seigaiha) | Prints rows of overlapping waves | [water](https://sumi.tengubyte.io/effects#seigaiha) |
 | [InkDrop](#inkdrop) | Drops ink into still water, or onto paper seen from above | [drop](https://sumi.tengubyte.io/effects#drop) |
 | [InkWipe](#inkwipe) | Brings an image in under ink | [image](https://sumi.tengubyte.io/effects#wipe) |
 | [inkTransition](#inktransition) | Changes the page under ink | [page](https://sumi.tengubyte.io/effects#transition) |
@@ -232,7 +233,7 @@ import { Suminagashi } from "@tengubyte/sumi";
 <Suminagashi pattern="flow" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-Drops of ink and clear water land on one spot in turn, each pushing the last outward into a ring, then a wave, a comb or a slow turn pulls the rings into flowing lines. Each step is an exact, area-preserving map of the water's surface, after Lu, Jaffer et al., "Mathematical Marbling" (2012), so every pixel runs the list backwards to find where its ink came from.
+Drops of ink and a clear wetting solution land on one spot in turn, each pushing the last outward into a ring, then a wave, a comb or a slow turn pulls the rings into flowing lines. Each step is an exact, area-preserving map of the water's surface, after Lu, Jaffer et al., "Mathematical Marbling" (2012), so every pixel runs the list backwards to find where its ink came from.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -240,6 +241,27 @@ Drops of ink and clear water land on one spot in turn, each pushing the last out
 | `ops` | `MarbleOp[]` | | Your own drops, ring systems, tines, waves and vortices instead. Positions in tray heights. |
 | `color` | `` `#${string}` `` | `"#161314"` | The ink. Pale rings are the same ink, thinner. |
 | `accent` | `` `#${string}` `` | `"#d8001a"` | The one accent ring. |
+| `delay` | `number` | `0` | Seconds after it is in view. |
+
+## Seigaiha
+
+```tsx
+import { Seigaiha } from "@tengubyte/sumi";
+
+<Seigaiha interactive pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
+```
+
+In Breakers each crest travels one wavelength per loop. Broad bands of blue curl under white foam. The lip stretches ahead of the swell and falls back into the trough. Tap or drag with `interactive` to push the water and send ripples through the crest. Vertical scrolling stays available. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `interactive` | `boolean` | `false` | Enable pointer and touch ripples on moving Breakers. |
+| `pattern` | `"breakers" \| "fans"` | `"breakers"` | Rolling surf or staggered arcs. |
+| `columns` | `number` | `5` | Fans only. Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
+| `color` | `Hex` | `"#639ada"` | Surface ink. |
+| `deep` | `Hex` | `"#173766"` | Deep ink. |
+| `paper` | `Hex` | `"#fffdf8"` | Foam and line colour. Also the background for Fans. |
+| `duration` | `number` | `8` or `3.6` | Seconds per loop for Breakers or per print for Fans. Zero skips animation. |
 | `delay` | `number` | `0` | Seconds after it is in view. |
 
 ## InkDrop
@@ -442,7 +464,7 @@ One slash of the brush. A dry ink stroke tears across, spraying drops, and the t
 ```tsx
 import { Kintsugi } from "@tengubyte/sumi";
 
-<Kintsugi src="/scene.webp" width={1200} height={800} alt="A red sun over blue hills" impact={[0.42, 0.48]} />
+<Kintsugi src="/scene.webp" width={1200} height={800} alt="A wave over three boats off Kanagawa" impact={[0.42, 0.48]} />
 ```
 
 Kintsugi (金継ぎ) mends broken pottery with lacquer and gold. The picture shakes and a crack runs across it. Fine fractures branch from the main seam at uneven intervals. Red urushi fills the cracks from the blow outward, then gold is dusted on, and a sheen crosses the seams once. The mended picture stays on a canvas over the hidden image. Only its opaque part breaks, so a cut-out figure cracks and the space round it stays clear. The seams are measured in pixels, so a thumbnail and a hero get the same line.
@@ -737,12 +759,13 @@ Sparks are light, so set it on a dark page. It runs while the canvas is on scree
 ## Without React
 
 ```ts
-import { bloomBranch, castKomorebi, colorIn, dropInk, dyeShibori, ensoStroke, floatInk, focusLines, fudePad, hakeIn, inkFlick, inkTrail, inkTransition, kasumiTransition, kindleFire, lightSenko, mendIn, paintEnso, paintHake, paintIn, paintKasumi, paintMark, paintSansui, paintStrokes, pressSeal, riseEmbers, slashIn, slashText, strikeKanji, tearBand, tearIn, throwSplat, wipeIn } from "@tengubyte/sumi/core";
+import { bloomBranch, castKomorebi, colorIn, dropInk, dyeShibori, ensoStroke, floatInk, focusLines, fudePad, hakeIn, inkFlick, inkTrail, inkTransition, kasumiTransition, kindleFire, lightSenko, mendIn, paintEnso, paintHake, paintIn, paintKasumi, paintMark, paintSansui, paintSeigaiha, paintStrokes, pressSeal, riseEmbers, slashIn, slashText, strikeKanji, tearBand, tearIn, throwSplat, wipeIn } from "@tengubyte/sumi/core";
 
 // The image must fill a positioned parent; the brush draws on a canvas laid over it.
 const stopPaint = paintIn(document.querySelector("img.enso")!, { sweep: "ring" });
 const stopWrite = paintStrokes(document.querySelector("canvas.kanji")!, svgMarkup, { weight: 0.03 });
 const stopEnso = paintEnso(document.querySelector("canvas.enso")!, { seed: 42 });
+const stopWaves = paintSeigaiha(document.querySelector("canvas.waves")!, { pattern: "fans", columns: 7 });
 const stopFloat = floatInk(document.querySelector("canvas.water")!, { pattern: "rings" });
 const stopSplat = throwSplat(document.querySelector("canvas.splat")!, { seed: 12 });
 // A positioned, one-line element; the image must fill a positioned parent.
@@ -806,3 +829,5 @@ The site in `site/` deploys to Cloudflare Pages from `main`: build command `npm 
 ## License
 
 The code is MIT licensed. The ensō, band, landscape and tengu art used on the showcase site belong to TenguByte and are not part of the package. The KanjiVG files in `site/src/kanji` are CC BY-SA 3.0, Ulrich Apel, and are not part of the package either.
+
+The demo image `scene.webp` is a cropped reproduction of Katsushika Hokusai’s [Under the Wave off Kanagawa](https://www.metmuseum.org/art/collection/search/45434), ca. 1830–32. The Metropolitan Museum of Art, public domain.

@@ -28,6 +28,7 @@ export const EFFECTS: readonly Effect[] = [
   { slug: "enso", name: "Enso", group: "brush", anchors: ["enso"] },
   { slug: "fude", name: "Fude", group: "brush", anchors: ["fude"] },
   { slug: "suminagashi", name: "Suminagashi", group: "water", anchors: ["float"] },
+  { slug: "seigaiha", name: "Seigaiha", group: "water", anchors: ["seigaiha"] },
   { slug: "ink-drop", name: "InkDrop", group: "water", anchors: ["drop"] },
   { slug: "ink-wipe", name: "InkWipe", group: "image", anchors: ["wipe"] },
   { slug: "ink-transition", name: "inkTransition", group: "image", anchors: ["transition"] },

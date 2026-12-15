@@ -34,7 +34,7 @@ export function HakeStudy(): JSX.Element {
     setSeed(Math.floor(Math.random() * 900) + 1);
   };
   const key = `${cut} ${String(seed)} ${String(run)}`;
-  const art = { src: "/art/scene.webp", width: 1200, height: 800, alt: "A red sun over blue hills and cherry blossom", seed };
+  const art = { src: "/art/scene.webp", width: 1200, height: 800, alt: "A cresting wave towers over three boats with Mount Fuji in the distance", seed };
   const stage =
     cut === "stroke" ? (
       <HakeStroke key={key} color={GOLD} thickness={0.22} bend={-0.5} angle={20} seed={seed} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />
