@@ -19,11 +19,11 @@ export function SeigaihaStudy(): JSX.Element {
       kanji="波"
       title="Follow the tide"
       what="Seigaiha"
-      stage={<Seigaiha key={run} {...palette} pattern={pattern} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />}
+      stage={<Seigaiha interactive key={run} {...palette} pattern={pattern} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />}
     >
       <p>
-        Follow the largest crest as it travels to the right. The white lip reaches ahead of
-        the rising indigo, curls inward and breaks into a trail of foam.
+        Drag across the water to pull the crests sideways, or tap to send a ripple through the lines.
+        Watch the foam split into smaller curls as the wave tips forward.
       </p>
       <p>Choose Fans for the traditional seigaiha (青海波) pattern of overlapping arcs.</p>
       <div className="controls">
@@ -31,7 +31,7 @@ export function SeigaihaStudy(): JSX.Element {
         <Choice label="Pattern" options={[["breakers", "Breakers"], ["fans", "Fans"]]} value={pattern} onChange={setPattern} />
         <button className="primary" type="button" onClick={replay}>Replay</button>
       </div>
-      <Code>{`<Seigaiha
+      <Code>{`<Seigaiha${pattern === "breakers" ? "\n  interactive" : ""}
   color="${palette.color}"
   deep="${palette.deep}"
   pattern="${pattern}"

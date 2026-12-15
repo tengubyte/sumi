@@ -248,13 +248,14 @@ Drops of ink and a clear wetting solution land on one spot in turn, each pushing
 ```tsx
 import { Seigaiha } from "@tengubyte/sumi";
 
-<Seigaiha pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
+<Seigaiha interactive pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-In Breakers each crest travels one wavelength per loop. Its lip rises, pitches forward, curls and sheds foam as the swell recedes. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
+In Breakers each crest travels one wavelength per loop. Its lip rises, pitches forward, curls and sheds foam as the swell recedes. Tap or drag with `interactive` to push the water and send ripples through the crest. Vertical scrolling stays available. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
+| `interactive` | `boolean` | `false` | Enable pointer and touch ripples on moving Breakers. |
 | `pattern` | `"breakers" \| "fans"` | `"breakers"` | Rolling surf or staggered arcs. |
 | `columns` | `number` | `5` | Fans only. Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
 | `color` | `Hex` | `"#2687ae"` | Surface ink. |

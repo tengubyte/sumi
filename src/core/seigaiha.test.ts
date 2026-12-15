@@ -1,3 +1,4 @@
+import { disturb } from "./waveTouch";
 import { lipMotion } from "./foam";
 import { swell } from "./breakers";
 import { describe, expect, it } from "vitest";
@@ -52,5 +53,24 @@ describe("moving water", () => {
     expect(pitch.reach).toBeGreaterThan(rise.reach);
     expect(curl.fold).toBeGreaterThan(pitch.fold);
     expect(splash.wash).toBeGreaterThan(curl.wash);
+  });
+});
+
+describe("water interaction", () => {
+  const centre = { x: 300, y: 170 };
+  const hit = { ...centre, push: 1, start: 5 };
+
+  it("pulls the water in the drag direction and releases it", () => {
+    expect(disturb(centre, [hit], 5.08).x).toBeGreaterThan(centre.x);
+    expect(disturb(centre, [{ ...hit, push: -1 }], 5.08).x).toBeLessThan(centre.x);
+    expect(disturb(centre, [hit], 7)).toEqual(centre);
+  });
+
+  it("moves the front away from the tap before it fades", () => {
+    const near = { ...centre, x: centre.x + 124 };
+    const far = { ...centre, x: centre.x + 430 };
+    expect(disturb(near, [hit], 5.5).y).toBeLessThan(near.y);
+    expect(disturb(far, [hit], 5.5)).toEqual(far);
+    expect(disturb(near, [], 5.5)).toEqual(near);
   });
 });

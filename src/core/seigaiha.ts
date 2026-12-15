@@ -1,9 +1,11 @@
+import { touchWater, type Impulse } from "./waveTouch.js";
 import { drawBreakers, inkFront, noise, type Inks } from "./breakers.js";
 import { loopInView, playCanvas, prefersReducedMotion, type CanvasPainter } from "./play.js";
 import type { Hex } from "./splatShader.js";
 import { fitBuffer } from "./webgl.js";
 
 export interface SeigaihaOptions {
+  readonly interactive?: boolean | undefined;
   readonly pattern?: "breakers" | "fans" | undefined;
   readonly color?: Hex | undefined;
   readonly deep?: Hex | undefined;
@@ -71,6 +73,8 @@ function painter(canvas: HTMLCanvasElement, options: SeigaihaOptions): CanvasPai
   const duration = Math.max(0, options.duration ?? (fans ? 3.6 : 8));
   if (!fans) paperGrain(plateCtx);
   const grain = fans ? null : ctx.createPattern(plate, "repeat");
+  const hits: Impulse[] = [];
+  const stop = options.interactive && !fans && duration > 0 && !prefersReducedMotion() ? touchWater(canvas, hits) : undefined;
   let mask: ReturnType<typeof inkFront> | undefined;
   return {
     duration,
@@ -79,7 +83,7 @@ function painter(canvas: HTMLCanvasElement, options: SeigaihaOptions): CanvasPai
       const { width, height } = canvas;
       const progress = duration > 0 ? seconds / duration : 1;
       if (!fans) {
-        drawBreakers(ctx, inks, progress);
+        drawBreakers(ctx, inks, progress, hits);
         if (grain) {
           ctx.fillStyle = grain;
           ctx.fillRect(0, 0, width, height);
@@ -105,6 +109,7 @@ function painter(canvas: HTMLCanvasElement, options: SeigaihaOptions): CanvasPai
       ctx.restore();
     },
     dispose() {
+      stop?.();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     },
   };
