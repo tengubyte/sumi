@@ -251,16 +251,16 @@ import { Seigaiha } from "@tengubyte/sumi";
 <Seigaiha interactive pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-In Breakers each crest travels one wavelength per loop. Its lip rises, pitches forward, curls and sheds foam as the swell recedes. Tap or drag with `interactive` to push the water and send ripples through the crest. Vertical scrolling stays available. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
+In Breakers each crest travels one wavelength per loop. Broad bands of blue curl under white foam. The lip stretches ahead of the swell and falls back into the trough. Tap or drag with `interactive` to push the water and send ripples through the crest. Vertical scrolling stays available. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `interactive` | `boolean` | `false` | Enable pointer and touch ripples on moving Breakers. |
 | `pattern` | `"breakers" \| "fans"` | `"breakers"` | Rolling surf or staggered arcs. |
 | `columns` | `number` | `5` | Fans only. Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
-| `color` | `Hex` | `"#2687ae"` | Surface ink. |
-| `deep` | `Hex` | `"#0e365b"` | Deep ink. |
-| `paper` | `Hex` | `"#fff5dc"` | Foam and line colour. Also the background for Fans. |
+| `color` | `Hex` | `"#639ada"` | Surface ink. |
+| `deep` | `Hex` | `"#173766"` | Deep ink. |
+| `paper` | `Hex` | `"#fffdf8"` | Foam and line colour. Also the background for Fans. |
 | `duration` | `number` | `8` or `3.6` | Seconds per loop for Breakers or per print for Fans. Zero skips animation. |
 | `delay` | `number` | `0` | Seconds after it is in view. |
 

@@ -68,7 +68,7 @@ function painter(canvas: HTMLCanvasElement, options: SeigaihaOptions): CanvasPai
   const plate = document.createElement("canvas");
   const plateCtx = plate.getContext("2d");
   if (!ctx || !plateCtx) return null;
-  const inks = { paper: options.paper ?? "#fff5dc", color: options.color ?? "#2687ae", deep: options.deep ?? "#0e365b" };
+  const inks = { paper: options.paper ?? "#fffdf8", color: options.color ?? "#639ada", deep: options.deep ?? "#173766" };
   const fans = options.pattern === "fans";
   const duration = Math.max(0, options.duration ?? (fans ? 3.6 : 8));
   if (!fans) paperGrain(plateCtx);

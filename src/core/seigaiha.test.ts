@@ -1,3 +1,4 @@
+import { woodcut } from "./waveCuts";
 import { disturb } from "./waveTouch";
 import { lipMotion } from "./foam";
 import { swell } from "./breakers";
@@ -72,5 +73,22 @@ describe("water interaction", () => {
     expect(disturb(near, [hit], 5.5).y).toBeLessThan(near.y);
     expect(disturb(far, [hit], 5.5)).toEqual(far);
     expect(disturb(near, [], 5.5)).toEqual(near);
+  });
+});
+
+describe("wave artwork", () => {
+  it("uses complete cubic segments for every ink layer", () => {
+    const inks = { deep: "#173766", color: "#639ada", paper: "#fffdf8", light: "#abc", mist: "#def", shade: "#456" };
+    for (let row = 0; row < 6; row++) {
+      const colors = new Set<string>();
+      woodcut((ink, line, ...points) => {
+        colors.add(ink);
+        expect(line).toBeGreaterThanOrEqual(0);
+        expect(points.length).toBeGreaterThanOrEqual(8);
+        expect((points.length - 2) % 6).toBe(0);
+        expect(points.every(Number.isFinite)).toBe(true);
+      }, inks, row);
+      expect(colors).toEqual(new Set(Object.values(inks)));
+    }
   });
 });

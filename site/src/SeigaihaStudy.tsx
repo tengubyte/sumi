@@ -3,7 +3,7 @@ import { useState, type JSX } from "react";
 import { Choice, Code, Study, useReplay } from "./parts";
 
 const INKS = {
-  sea: { color: "#2687ae", deep: "#0e365b" },
+  sea: { color: "#639ada", deep: "#173766" },
   night: { color: "#3e5579", deep: "#101a2b" },
   rust: { color: "#d45a36", deep: "#741e25" },
 } as const;

@@ -1,9 +1,3 @@
-import type { Inks } from "./breakers.js";
-import type { Point } from "./waveTouch.js";
-
-const tau = 2 * Math.PI;
-type Brush = CanvasRenderingContext2D;
-
 // The lip outruns the shoulder, then drops while the body recedes.
 export function lipMotion(phase: number): { lift: number; reach: number; fold: number; wash: number } {
   return {
@@ -14,71 +8,62 @@ export function lipMotion(phase: number): { lift: number; reach: number; fold: n
   };
 }
 
-// Branches open and roll at slightly different times along the crest.
-function finger(ctx: Brush, p: Point, scale: number, bend: number, lean: number): void {
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(lean);
-  ctx.scale(scale, Math.abs(scale));
-  ctx.beginPath();
-  ctx.moveTo(-11, 5);
-  ctx.bezierCurveTo(-9, -12, 6, -18, 15, -9);
-  ctx.bezierCurveTo(21, -11, 29, -4, 26, 3);
-  ctx.bezierCurveTo(36 + bend, 5, 36, 24 + bend, 23 - bend, 25 + bend);
-  ctx.bezierCurveTo(32 - bend, 12 + bend, 21, 7, 17, 13);
-  ctx.quadraticCurveTo(20, 17, 14, 21);
-  ctx.quadraticCurveTo(14, 11, 5, 12);
-  ctx.lineWidth = 1.1 / Math.abs(scale);
-  ctx.stroke();
-  ctx.fill();
-  ctx.restore();
+// A closed shape is a starting point followed by cubic Bezier segments.
+export type Cut = (color: string, line: number, ...coordinates: number[]) => void;
+
+export interface Pigments {
+  deep: string;
+  color: string;
+  paper: string;
+  light: string;
+  mist: string;
+  shade: string;
 }
 
-function jet(ctx: Brush, start: Point, phase: number, i: number, scale: number): void {
-  const launch = i < 8 ? 0.02 + i * 0.12 : 1.4 + (i - 8) * 0.06;
-  const t = ((phase - launch + 2 * tau) % tau) / (1.4 + 0.48 * Math.cos(i * 7));
-  if (t >= 1) return;
-  const x = start.x + scale * t * (37 + 61 * Math.sin(i * 4));
-  const y = start.y + Math.abs(scale) * t * (52 - (180 + 97 * Math.cos(i * 3)) * (1 - t));
-  const r = Math.abs(scale) * (1.8 + i % 4) * Math.sin(Math.PI * t);
-  ctx.beginPath();
-  ctx.ellipse(x, y, r, r * 1.3, t * 2, 0, tau);
-  ctx.fill();
+export function foam(cut: Cut, p: Pigments, variant: number): void {
+  // The outer cap rolls past the face, leaving open, hooked fingers below.
+  cut(p.paper, 2.1, -220,104,
+    -185,107,-192,68,-163,75, -172,55,-142,37,-128,49,
+    -136,17,-102,5,-85,17, -91,-9,-61,-33,-36,-21,
+    -17,-54,31,-52,46,-26, 68,-40,108,-18,102,3,
+    134,-1,156,29,143,48, 167,58,158,90,140,87,
+    153,76,140,59,129,66, 115,77,137,92,115,106,
+    121,88,98,93,105,70, 115,47,79,35,72,55,
+    69,67,81,71,83,62, 96,83,60,92,54,65,
+    49,43,33,44,25,55, 14,68,28,83,37,74,
+    32,98,0,90,3,61, 6,36,-21,37,-30,53,
+    -41,71,-23,82,-16,70, -16,95,-64,89,-54,55,
+    -81,44,-74,89,-103,90, -90,79,-104,64,-118,78,
+    -138,103,-151,72,-166,102, -180,126,-203,123,-220,104);
+  cut(p.mist, 0, -213,106,
+    -166,117,-177,67,-141,73, -119,80,-117,30,-86,48,
+    -73,58,-64,14,-30,25, -3,35,-1,3,29,24,
+    56,44,75,6,105,35, 133,56,141,29,150,61,
+    132,51,118,59,116,84, 115,50,88,31,71,50,
+    52,70,69,28,32,45, 9,57,23,23,-19,41,
+    -49,54,-47,30,-71,54, -91,77,-106,56,-129,78,
+    -153,96,-158,80,-173,105, -185,117,-203,116,-213,106);
+  // Tapered ink hooks inside the foam.
+  cut(p.deep, 0, -78,22, -90,-4,-52,-16,-49,10, -57,-9,-84,1,-78,22);
+  cut(p.deep, 0, -18,4, 1,-19,29,5,13,18, 3,26,-6,16,1,10,
+    -3,19,13,21,13,10, 13,0,-2,-9,-18,4);
+  cut(p.deep, 0, 42,-6, 73,-36,107,8,78,16, 98,2,72,-26,42,-6);
+  cut(p.color, 0, 86,38, 101,26,127,51,111,72, 118,51,99,32,86,38);
+  if (variant % 2) {
+    cut(p.paper, 1.7, -113,31, -155,-2,-95,-39,-85,-7,
+      -73,-30,-47,-15,-53,2, -42,4,-43,25,-60,22,
+      -47,11,-76,2,-80,23, -96,17,-110,9,-113,31);
+  }
 }
 
-export function foam(ctx: Brush, phase: number, row: number, inks: Inks, at: (u: number) => Point, width: number): void {
-  const size = width / 115;
-  const direction = row === 2 ? 1 : -1;
-  const { reach, fold, wash } = lipMotion(phase);
-  const end = 0.25 + 0.13 * reach + 0.19 * fold;
-  const start = -0.94 + 0.18 * Math.sin(phase);
-  ctx.fillStyle = inks.paper;
-  ctx.strokeStyle = inks.deep;
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 96; i++) {
-    const t = i / 96;
-    const u = start + (end - start) * t;
-    const p = at(u);
-    const r = size * (4 + 10 * t + 3 * Math.sin(phase * 2 + i * 0.64)) * Math.sin(Math.PI * t) ** 0.4;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, tau);
-    ctx.fill();
-  }
-  for (let i = 0; i < 12; i++) {
-    const t = (i + 1) / 12;
-    const lag = phase - i * 0.27;
-    const u = start + (end - start) * t;
-    const scale = size * (0.24 + t * 0.69) * (1 + 0.26 * Math.sin(lag * 2 + i * 4));
-    finger(ctx, at(u), direction * scale, 9 * lipMotion(lag).fold, direction * (0.48 * Math.sin(lag + i * 2) + t - 0.8));
-  }
-  for (let i = 0; i < 23; i++) jet(ctx, at(i < 8 ? i / 12 - 0.5 : end), phase, i, size * direction);
-  ctx.save();
-  ctx.globalAlpha = wash;
-  for (let i = 0; i < 18; i++) {
-    const p = at(end + i * 0.034);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, size * (6 + 5 * Math.sin(i * 2 + phase)), 0, tau);
-    ctx.fill();
-  }
-  ctx.restore();
+export function lace(cut: Cut, p: Pigments): void {
+  cut(p.paper, 1.9, -80,47, -62,47,-60,23,-39,29,
+    -41,8,-16,-7,-2,6, 15,-10,34,3,33,16,
+    60,7,76,39,57,51, 72,27,39,25,47,45,
+    58,61,36,68,32,52, 40,57,41,46,34,41,
+    15,29,16,65,-9,54, 0,53,0,33,-17,41,
+    -35,66,-48,37,-56,57, -68,69,-83,61,-80,47);
+  cut(p.mist, 0, -64,49, -47,29,-31,51,-19,29, -4,12,18,21,14,36,
+    -4,22,-1,44,-22,43, -44,48,-46,36,-64,49);
+  cut(p.deep, 0, -27,22, -23,4,0,7,-6,20, -7,10,-21,7,-27,22);
 }

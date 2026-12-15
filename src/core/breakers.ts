@@ -1,7 +1,8 @@
-import { foam, lipMotion } from "./foam.js";
+import { woodcut } from "./waveCuts.js";
+import { lipMotion, type Pigments, type Cut } from "./foam.js";
 
 import { disturb, ripples, type Impulse, type Point } from "./waveTouch.js";
-import type { Hex } from "./splatShader.js";
+import { rgb, type Hex } from "./splatShader.js";
 
 export interface Inks {
   color: Hex;
@@ -32,86 +33,48 @@ interface Sheet {
   hits: readonly Impulse[];
 }
 
-// Use the same material coordinates for the waterline, the cuts and foam.
-// The surface folds past the foot while the deeper water lags behind it.
-function surface(sheet: Sheet, row: number): (x: number, d: number) => Point {
-  const { centre, period, phase, width } = swell(sheet.time, row);
-  const { lift, reach, fold } = lipMotion(phase);
-  const tall = row === 2 || row === 4 || row === 1;
-  const height = width * (tall ? 0.72 + 0.74 * lift : 0.31 + 0.12 * lift);
-  const base = [0, 225, 354, 458, 576, 667][row] ?? 0;
-  const lean = width * (tall ? 0.44 + 0.58 * reach : 0.22);
-  return (x, d) => {
-    const offset = (x - centre) / period;
-    const u = Math.sin(Math.PI * offset) * period / (Math.PI * width);
-    const front = Math.sin(tau * offset) * period / (tau * width);
-    const peak = Math.exp(-1.62 * u * u);
-    const tip = Math.exp(-5 * (front - 0.19) ** 2) * peak;
-    const long = 36 * Math.sin(tau * offset * 2 + row * 0.67);
-    const short = 14 * Math.sin(0.018 * x - tau * sheet.time * 3 + row * 1.27);
-    const hollow = Math.exp(-7 * (front - 0.88) ** 2) * peak;
-    const surge = lean * (peak * 0.18 + tip * 0.91 - hollow * 1.26);
-    const px = x + surge * (1 - d) - d * 47;
-    const py = base + (long + short) * (1 - peak) - height * peak
-      + tip * fold * width * 0.46 + d * (196 + 23 * Math.sin(x / 85 - tau * sheet.time * 2));
-    const point = { x: row === 1 || row === 4 ? 800 - px : px, y: py };
-    return sheet.hits.length ? disturb(point, sheet.hits, sheet.now) : point;
-  };
+function pale(ink: Hex, paper: Hex, ratio: number): string {
+  const base = rgb(paper);
+  const channels = rgb(ink).map((v, i) => Math.round(255 * (v + ((base[i] ?? 1) - v) * ratio)));
+  return `rgb(${channels.join(",")})`;
 }
 
-function tide(ctx: CanvasRenderingContext2D, inks: Inks, sheet: Sheet, row: number): void {
-  const at = surface(sheet, row);
-  const profiles: Point[][] = [];
-  ctx.beginPath();
-  for (let x = -240; x <= 1038; x += 6) {
-    const point = at(x, 0);
-    profiles.push(sheet.hits.length
-      ? [point, at(x, 0.25), at(x, 0.5), at(x, 0.75), at(x, 1), at(x, 1.25), at(x, 1.5), at(x, 1.75)]
-      : [point, at(x, 1)]);
-    ctx.lineTo(point.x, point.y);
-  }
-  const reverse = row === 1 || row === 4;
-  ctx.lineTo(reverse ? -240 : 1040, 1050);
-  ctx.lineTo(reverse ? 1040 : -240, 1050);
-  ctx.fillStyle = inks.deep;
-  ctx.fill();
-  ctx.strokeStyle = inks.paper;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.save();
-  ctx.clip();
-  ribbons(ctx, inks, profiles, sheet.time, row);
-  ctx.restore();
-  if (row === 1 || row === 2 || row === 4) {
-    const { centre, period, phase, width } = swell(sheet.time, row);
-    for (let x = centre - period; x < 800 + width * 2; x += period) {
-      if (x < -2 * width) continue;
-      foam(ctx, phase, row, inks, (u) => at(x + width * u, 0), width);
-    }
-  }
-}
-
-function ribbons(ctx: CanvasRenderingContext2D, inks: Inks, profiles: Point[][], time: number, row: number): void {
-  const edge = (j: number, d: number): void => {
-    const column = profiles[j];
-    if (!column) return;
-    const depth = column.length === 2 ? d : d * 4;
-    const k = Math.min(Math.floor(depth), column.length - 2);
-    const a = column[k], b = column[k + 1];
-    if (a && b) ctx.lineTo(a.x + (depth - k) * (b.x - a.x), a.y + (depth - k) * (b.y - a.y));
+function printWave(ctx: CanvasRenderingContext2D, sheet: Sheet, row: number, centre: number, inks: Pigments): void {
+  const { period, phase } = swell(sheet.time, row);
+  const flip = row === 1 || row === 4;
+  const base = [-117, 53, 207, 357, 506, 664][row] ?? 0;
+  const { lift, reach, fold, wash } = lipMotion(phase);
+  const scale = period / 760;
+  const height = [0.91, 0.86, 1.21, 0.65, 1, 0.9][row] ?? 1;
+  const point = (x: number, y: number): Point => {
+    const crest = Math.exp(-((x / 203) ** 2) - (y / 134) ** 2);
+    const lip = Math.exp(-(((x - 111) / 81) ** 2) - ((y - 30) / 81) ** 2);
+    const flow = Math.sin(x * Math.PI / 190 + phase - y * 0.012);
+    const px = centre + scale * (x + (reach - 0.5) * 87 * crest + 41 * lip * fold);
+    const py = base + height * (y + 19 * flow - 73 * (lift - 0.5) * crest + 68 * lip * fold);
+    const foam = wash * Math.exp(-(((x - 245) / 98) ** 2) - ((y - 120) / 66) ** 2);
+    const pos = { x: flip ? 800 - px - foam * 48 : px + foam * 48, y: py - foam * 23 };
+    return sheet.hits.length ? disturb(pos, sheet.hits, sheet.now) : pos;
   };
-  const cuts = [0.02, 0.09, 0.15, 0.26, 0.33, 0.43, 0.55, 0.66, 0.77, 0.89, 1.04, 1.19, 1.35, 1.52];
-  cuts.forEach((d, i) => {
+  const cut: Cut = (ink, line, x = 0, y = 0, ...coords) => {
+    const start = point(x, y);
     ctx.beginPath();
-    for (let j = 0; j < profiles.length; j++) edge(j, d);
-    const wide = i % 3 === 0 || i === 2;
-    const thickness = wide ? 0.086 : 0.015 + 0.018 * noise(i + row);
-    for (let j = profiles.length - 1; j >= 0; j--) {
-      edge(j, d + thickness * (0.75 + 0.32 * Math.cos(j * 0.09 - 3 * tau * time + i)));
+    ctx.moveTo(start.x, start.y);
+    for (let i = 0; i < coords.length; i += 6) {
+      const a = point(coords[i] ?? 0, coords[i + 1] ?? 0);
+      const b = point(coords[i + 2] ?? 0, coords[i + 3] ?? 0);
+      const c = point(coords[i + 4] ?? 0, coords[i + 5] ?? 0);
+      ctx.bezierCurveTo(a.x, a.y, b.x, b.y, c.x, c.y);
     }
-    ctx.fillStyle = wide || i % 3 === 1 ? inks.color : inks.paper;
+    ctx.fillStyle = ink;
     ctx.fill();
-  });
+    if (line) {
+      ctx.lineWidth = line;
+      ctx.strokeStyle = inks.deep;
+      ctx.stroke();
+    }
+  };
+  woodcut(cut, inks, row);
 }
 
 export function drawBreakers(ctx: CanvasRenderingContext2D, inks: Inks, time: number, hits: readonly Impulse[] = []): void {
@@ -124,7 +87,12 @@ export function drawBreakers(ctx: CanvasRenderingContext2D, inks: Inks, time: nu
   ctx.scale(scale, scale);
   const now = performance.now() / 1000;
   const sheet = { time, hits: hits.filter((hit) => now - hit.start < 1.6), now };
-  for (let row = 0; row < 6; row++) tide(ctx, inks, sheet, row);
+  const palette = { ...inks, mist: pale(inks.color, inks.paper, 0.76), light: pale(inks.color, inks.paper, 0.46), shade: pale(inks.color, inks.deep, 0.47) };
+  ctx.lineJoin = "round";
+  for (let row = 0; row < 6; row++) {
+    const { centre, period } = swell(time, row);
+    for (let x = centre - period; x < 800 + period; x += period) printWave(ctx, sheet, row, x, palette);
+  }
   ripples(ctx, sheet.hits, now, inks.paper);
   ctx.restore();
 }
