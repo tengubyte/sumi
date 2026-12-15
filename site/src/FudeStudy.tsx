@@ -50,7 +50,7 @@ export function FudeStudy({ dark }: { readonly dark: boolean }): JSX.Element {
   const arrive = useCallback((el: HTMLDivElement | null) => (el ? whenSeen(el, () => void pad.current?.trace(ensoStroke(aspect))) : undefined), [aspect]);
   const stage = (
     <div key={`${surface} ${ink}`} ref={arrive} className={picture ? `fude-over${brushing ? " brushing" : ""}` : undefined}>
-      {picture && <img src="/art/scene.webp" width={1200} height={800} alt="A red sun over blue hills and cherry blossom" />}
+      {picture && <img src="/art/scene.webp" width={1200} height={800} alt="A cresting wave towers over three boats with Mount Fuji in the distance" />}
       <Fude ref={pad} label="Drawing area: draw with a mouse, finger or pen" color={ink === "red" ? RED : inkFor(dark)} onDrawing={setBrushing} style={{ display: "block", width: "100%", aspectRatio: String(aspect) }} />
     </div>
   );

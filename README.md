@@ -232,7 +232,7 @@ import { Suminagashi } from "@tengubyte/sumi";
 <Suminagashi pattern="flow" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-Drops of ink and clear water land on one spot in turn, each pushing the last outward into a ring, then a wave, a comb or a slow turn pulls the rings into flowing lines. Each step is an exact, area-preserving map of the water's surface, after Lu, Jaffer et al., "Mathematical Marbling" (2012), so every pixel runs the list backwards to find where its ink came from.
+Drops of ink and a clear wetting solution land on one spot in turn, each pushing the last outward into a ring, then a wave, a comb or a slow turn pulls the rings into flowing lines. Each step is an exact, area-preserving map of the water's surface, after Lu, Jaffer et al., "Mathematical Marbling" (2012), so every pixel runs the list backwards to find where its ink came from.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
@@ -442,7 +442,7 @@ One slash of the brush. A dry ink stroke tears across, spraying drops, and the t
 ```tsx
 import { Kintsugi } from "@tengubyte/sumi";
 
-<Kintsugi src="/scene.webp" width={1200} height={800} alt="A red sun over blue hills" impact={[0.42, 0.48]} />
+<Kintsugi src="/scene.webp" width={1200} height={800} alt="A wave over three boats off Kanagawa" impact={[0.42, 0.48]} />
 ```
 
 Kintsugi (金継ぎ) mends broken pottery with lacquer and gold. The picture shakes and a crack runs across it. Fine fractures branch from the main seam at uneven intervals. Red urushi fills the cracks from the blow outward, then gold is dusted on, and a sheen crosses the seams once. The mended picture stays on a canvas over the hidden image. Only its opaque part breaks, so a cut-out figure cracks and the space round it stays clear. The seams are measured in pixels, so a thumbnail and a hero get the same line.
@@ -806,3 +806,5 @@ The site in `site/` deploys to Cloudflare Pages from `main`: build command `npm 
 ## License
 
 The code is MIT licensed. The ensō, band, landscape and tengu art used on the showcase site belong to TenguByte and are not part of the package. The KanjiVG files in `site/src/kanji` are CC BY-SA 3.0, Ulrich Apel, and are not part of the package either.
+
+The demo image `scene.webp` is a cropped reproduction of Katsushika Hokusai’s [Under the Wave off Kanagawa](https://www.metmuseum.org/art/collection/search/45434), ca. 1830–32. The Metropolitan Museum of Art, public domain.

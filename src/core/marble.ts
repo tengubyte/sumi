@@ -64,30 +64,43 @@ export type MarblePattern = (typeof MARBLE_PATTERNS)[number];
 
 /** A preset laid out for a tray `aspect` times as wide as it is high. */
 export function marblePattern(pattern: MarblePattern, aspect: number): MarbleOp[] {
-  const cx = aspect / 2;
+  // Each drop adds pi*r². Keep the final pool area proportional to the tray.
+  const scale = Math.sqrt(aspect);
+  const pool = (u: number, y: number, radius: number, n: number, at: number, accent?: number): MarbleOp => ({
+    kind: "rings", x: aspect * u, y, r: radius / Math.sqrt(n), n, accent, at, span: 2.8,
+  });
   if (pattern === "rings") {
-    // One spot, 36 drops in turn with one in the accent, then two crossing waves make the rings wander.
     return [
-      { kind: "rings", x: cx, y: 0.5, r: 0.055, n: 36, accent: 20, at: 0, span: 3.2 },
-      { kind: "wave", angle: 0.4, amp: 0.035, length: 0.32, phase: 0.5, at: 3.3, span: 2 },
-      { kind: "wave", angle: 2.1, amp: 0.03, length: 0.27, phase: 1.7, at: 3.6, span: 2 },
+      // Leave room for the current to bend the outermost ring on narrow trays.
+      pool(0.53, 0.45, 0.416 * Math.min(1, aspect), 32, 0, 12),
+      { kind: "wave", angle: 0.4, amp: 0.055, length: 0.61, phase: 0.5, at: 0, span: 3.7 },
+      { kind: "wave", angle: 2.1, amp: 0.018, length: 0.29, phase: 1.7, at: 0.4, span: 4 },
+      { kind: "vortex", x: aspect * 0.25, y: 0.32, turn: 1.1, sharp: 0.14, at: 1, span: 4 },
     ];
   }
   if (pattern === "comb") {
-    // Three spots in a row, then a comb drawn up and down through them, alternating direction.
-    const spots = [0.22, 0.5, 0.78].map((f, k): MarbleOp => ({ kind: "rings", x: aspect * f, y: 0.5, r: 0.045, n: 22, at: k * 0.25, span: 2.6 }));
-    const tines = [0.15, 0.32, 0.5, 0.68, 0.85].map(
-      (f, k): MarbleOp => ({ kind: "tine", x: aspect * f, y: 0, angle: Math.PI / 2, shift: k % 2 ? -0.13 : 0.13, sharp: 0.03, at: 3 + k * 0.18, span: 1.4 }),
+    const tines = [0.09, 0.23, 0.39, 0.56, 0.69, 0.84, 0.96].map(
+      (f, k): MarbleOp => ({
+        kind: "tine", x: aspect * f, y: 0.5, angle: 1.39,
+        shift: k % 2 ? -0.38 : 0.46, sharp: 0.044 * aspect, at: 0.35 + k * 0.13, span: 3.1,
+      }),
     );
-    return [...spots, ...tines];
+    return [
+      pool(0.21, 0.41, 0.39 * scale, 24, 0),
+      pool(0.77, 0.56, 0.35 * scale, 20, 0.18, 8),
+      pool(0.47, 0.62, 0.24 * scale, 16, 0.34),
+      { kind: "wave", angle: 1.6, amp: 0.11, length: 0.86, at: 0, span: 2.5 },
+      ...tines,
+      { kind: "wave", angle: 0.23, amp: 0.095, length: 0.88, at: 1.2, span: 3.6 },
+    ];
   }
-  // Three spots that crowd each other, then two waves and a slow turn: the whole sheet flows.
   return [
-    { kind: "rings", x: aspect * 0.3, y: 0.4, r: 0.05, n: 40, accent: 18, at: 0, span: 3 },
-    { kind: "rings", x: aspect * 0.72, y: 0.36, r: 0.048, n: 36, at: 0.3, span: 2.8 },
-    { kind: "rings", x: aspect * 0.5, y: 0.7, r: 0.05, n: 38, at: 0.6, span: 2.8 },
-    { kind: "wave", angle: 0.2, amp: 0.07, length: 0.75, phase: 0.3, at: 3.2, span: 2 },
-    { kind: "wave", angle: 1.75, amp: 0.05, length: 0.5, phase: 1.1, at: 3.5, span: 2 },
-    { kind: "vortex", x: cx, y: 0.52, turn: 1.5, sharp: 0.3, at: 3.8, span: 2.2 },
+    pool(0.29, 0.58, 0.51 * scale, 32, 0, 14),
+    pool(0.82, 0.18, 0.32 * scale, 22, 0.22),
+    pool(0.66, 0.78, 0.25 * scale, 16, 0.52),
+    { kind: "wave", angle: 1.32, amp: 0.14, length: 1.3, phase: 0.3, at: 0, span: 3 },
+    { kind: "vortex", x: aspect * 0.41, y: 0.4, turn: 5.8, sharp: 0.18, at: 0.1, span: 4.2 },
+    { kind: "vortex", x: aspect * 0.74, y: 0.59, turn: -3.9, sharp: 0.14, at: 0.6, span: 4.3 },
+    { kind: "wave", angle: -0.25, amp: 0.09, length: 0.78, phase: 1.1, at: 1, span: 4.6 },
   ];
 }

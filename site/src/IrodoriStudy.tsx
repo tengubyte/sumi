@@ -6,18 +6,18 @@ type Art = "scene" | "tengu";
 type Spread = "three" | "edge" | "five";
 
 const ART: Readonly<Record<Art, { readonly src: string; readonly width: number; readonly height: number; readonly alt: string }>> = {
-  scene: { src: "/art/scene.webp", width: 1200, height: 800, alt: "A red sun over blue hills, a river, a red bridge and cherry blossom" },
+  scene: { src: "/art/scene.webp", width: 1200, height: 800, alt: "A cresting wave towers over three boats with Mount Fuji in the distance" },
   tengu: { src: "/art/tengu.webp", width: 720, height: 480, alt: "A crow tengu in black and red, seated on a rock inside a red brush circle" },
 };
 
 const BLOOMS: Readonly<Record<Spread, readonly Blot[] | undefined>> = {
-  three: undefined,
+  three: [[0.32, 0.29, 0], [0.16, 0.72, 0.14], [0.79, 0.83, 0.28]],
   edge: [[-0.1, 0.5, 0]],
   five: [[0.2, 0.2, 0], [0.8, 0.3, 0.1], [0.35, 0.75, 0.2], [0.7, 0.8, 0.3], [0.5, 0.5, 0.4]],
 };
 
 const CODE: Readonly<Record<Spread, string>> = {
-  three: "",
+  three: "\n  blooms={[[0.32, 0.29, 0], [0.16, 0.72, 0.14], [0.79, 0.83, 0.28]]}",
   edge: "\n  blooms={[[-0.1, 0.5, 0]]}\n  duration={3.4}",
   five: "\n  blooms={[\n    [0.2, 0.2, 0],\n    [0.8, 0.3, 0.1],\n    [0.35, 0.75, 0.2],\n    [0.7, 0.8, 0.3],\n    [0.5, 0.5, 0.4],\n  ]}",
 };
@@ -56,7 +56,7 @@ export function IrodoriStudy(): JSX.Element {
         the colour starts the browser greys the image, so nothing flashes in full colour first.
       </p>
       <div className="controls">
-        <Choice label="Picture" options={[["scene", "Scene"], ["tengu", "Tengu"]]} value={art} onChange={setArt} />
+        <Choice label="Picture" options={[["scene", "Wave"], ["tengu", "Tengu"]]} value={art} onChange={setArt} />
         <Choice label="Blooms" options={[["three", "Three"], ["edge", "From the edge"], ["five", "Five"]]} value={spread} onChange={setSpread} />
         <button type="button" className="primary" onClick={shuffle}>
           New seed

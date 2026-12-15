@@ -60,6 +60,7 @@ vec4 inkAt(vec2 p) {
       vec2 d = p - A.yz;
       float d2 = dot(d, d);
       float r2 = A.w * A.w;
+      if (r2 == 0.0) continue;
       if (d2 < r2) return inked(B.x, p, B.x * 7.0 + float(i), 1.0);
       p = A.yz + d * sqrt(1.0 - r2 / d2);
     } else if (A.x < 1.5) {
@@ -80,13 +81,14 @@ vec4 inkAt(vec2 p) {
       // Ring system: B.x equal drops of radius A.w landed in turn at A.yz, ink and clear water by turns,
       // with drop B.y in the accent. Band edges sit at A.w * sqrt(k), newest in the middle.
       vec2 d = p - A.yz;
+      if (B.x <= 0.0 || A.w == 0.0) continue;
       float q = dot(d, d) / (A.w * A.w);
       if (q < B.x) {
         float m = floor(B.x - q);
         if (mod(m, 2.0) > 0.5) return vec4(0.0);
         // Each band feathers toward its edges, where the ink film is thinnest.
         float f = fract(B.x - q);
-        float feather = mix(0.72, 1.0, smoothstep(0.0, 0.3, f) * smoothstep(1.0, 0.7, f));
+        float feather = mix(0.72, 1.0, smoothstep(0.0, 0.3, f) * (1.0 - smoothstep(0.7, 1.0, f)));
         return inked(abs(m - B.y) < 0.5 ? 3.0 : mod(m, 4.0) < 1.0 ? 1.0 : 2.0, p, m * 7.0, feather);
       }
       p = A.yz + d * sqrt(1.0 - B.x / q);

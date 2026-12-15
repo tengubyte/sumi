@@ -5,7 +5,7 @@ import { Choice, Code, Study, useReplay } from "./parts";
 type Picture = "scene" | "tengu";
 
 const PICTURES: Readonly<Record<Picture, { readonly src: string; readonly width: number; readonly height: number; readonly alt: string; readonly impact: readonly [number, number] }>> = {
-  scene: { src: "/art/scene.webp", width: 1200, height: 800, alt: "A red sun over blue hills and cherry blossom", impact: [0.42, 0.48] },
+  scene: { src: "/art/scene.webp", width: 1200, height: 800, alt: "A cresting wave towers over three boats with Mount Fuji in the distance", impact: [0.42, 0.48] },
   tengu: { src: "/art/tengu.webp", width: 720, height: 480, alt: "A tengu in black and red under a red ensō", impact: [0.6, 0.45] },
 };
 
@@ -35,7 +35,7 @@ export function KintsugiStudy(): JSX.Element {
         figure cracks and the space round it stays clear. The seams are measured in pixels.
       </p>
       <div className="controls">
-        <Choice label="Picture" options={[["scene", "Scene"], ["tengu", "Cut-out"]]} value={picture} onChange={setPicture} />
+        <Choice label="Picture" options={[["scene", "Wave"], ["tengu", "Cut-out"]]} value={picture} onChange={setPicture} />
         <button type="button" className="primary" onClick={shuffle}>
           New seed
         </button>

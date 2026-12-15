@@ -1,6 +1,5 @@
 import { Suminagashi, type MarblePattern } from "@tengubyte/sumi";
 import { useState, type JSX } from "react";
-import { inkFor } from "./BrushStudy";
 import { Choice, Code, Study, useReplay } from "./parts";
 
 const PATTERNS: readonly (readonly [MarblePattern, string])[] = [
@@ -9,7 +8,7 @@ const PATTERNS: readonly (readonly [MarblePattern, string])[] = [
   ["comb", "Comb"],
 ];
 
-export function FloatStudy({ dark }: { readonly dark: boolean }): JSX.Element {
+export function FloatStudy(): JSX.Element {
   const [run, replay] = useReplay();
   const [pattern, setPattern] = useState<MarblePattern>("flow");
   return (
@@ -18,17 +17,23 @@ export function FloatStudy({ dark }: { readonly dark: boolean }): JSX.Element {
       kanji="流"
       title="Float ink on water"
       what="Suminagashi"
-      stage={<Suminagashi key={run} pattern={pattern} color={inkFor(dark)} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />}
+      stage={
+        <Suminagashi
+          key={run}
+          pattern={pattern}
+          color="#123866"
+          accent="#16859a"
+          style={{ display: "block", width: "100%", aspectRatio: "4 / 3", background: "#f4ecd8" }}
+        />
+      }
     >
       <p>
-        Suminagashi is the Japanese art of floating sumi on water and lifting it onto paper. Drops of ink and
-        clear water land on one spot in turn, so each pushes the last outward into a ring. Then a breath, a comb
-        or a slow current pulls the rings into flowing lines.
+        In suminagashi, one brush touches the water with ink, the other with a clear wetting agent.
+        Each touch opens a ring. A breath bends the rings before paper lifts the print.
       </p>
       <p>
-        Each drop and pull is an exact map of the water's surface, from Jaffer's mathematical marbling, so every
-        pixel runs the list backwards to find where its ink came from. That keeps the lines sharp at any canvas
-        size.
+        Flow turns the ink in two opposing currents. Rings keeps a single centre.
+        Comb draws seven alternating strokes through the wet bands.
       </p>
       <div className="controls">
         <Choice label="Pattern" options={PATTERNS} value={pattern} onChange={setPattern} />
@@ -38,7 +43,9 @@ export function FloatStudy({ dark }: { readonly dark: boolean }): JSX.Element {
       </div>
       <Code>{`<Suminagashi
   pattern="${pattern}"
-  style={{ width: 480, aspectRatio: "4 / 3" }}
+  color="#123866"
+  accent="#16859a"
+  style={{ background: "#f4ecd8", width: 480, aspectRatio: "4 / 3" }}
 />`}</Code>
     </Study>
   );

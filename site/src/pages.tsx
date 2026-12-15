@@ -46,7 +46,7 @@ export const BODIES: Readonly<Record<string, Body>> = {
   "kanji-strike": () => <StrikeStudy />,
   enso: (dark) => <EnsoStudy dark={dark} />,
   fude: (dark) => <FudeStudy dark={dark} />,
-  suminagashi: (dark) => <FloatStudy dark={dark} />,
+  suminagashi: () => <FloatStudy />,
   "ink-drop": (dark) => <DropStudy dark={dark} />,
   "ink-wipe": (dark) => <WipeStudy dark={dark} />,
   "ink-transition": (dark) => <TransitionStudy dark={dark} />,
