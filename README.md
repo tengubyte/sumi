@@ -248,18 +248,19 @@ Drops of ink and a clear wetting solution land on one spot in turn, each pushing
 ```tsx
 import { Seigaiha } from "@tengubyte/sumi";
 
-<Seigaiha columns={5} style={{ width: 480, aspectRatio: "4 / 3" }} />
+<Seigaiha pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-Four nested arcs form each crest in the Japanese wave pattern 青海波. Rows grow diagonally across the paper and settle into a still print. Canvas 2D redraws the pattern on resize. Reduced motion shows the finished print immediately.
+Breakers draws curling waves in layers of ink. The lip tips forward just after the swell peaks, with spray following the crest. The loop pauses off screen. Fans draws the traditional seigaiha (青海波) pattern once. Both use Canvas 2D and show a still print with reduced motion.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `columns` | `number` | `5` | Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
-| `color` | `Hex` | `"#328693"` | Ink at the top. |
-| `deep` | `Hex` | `"#102d5b"` | Ink at the bottom. |
-| `paper` | `Hex` | `"#fff5dc"` | Background and crest lines. |
-| `duration` | `number` | `3.6` | Seconds to fill the print. Zero skips animation. |
+| `pattern` | `"breakers" \| "fans"` | `"breakers"` | Rolling surf or staggered arcs. |
+| `columns` | `number` | `5` | Fans only. Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
+| `color` | `Hex` | `"#328693"` | Surface ink. |
+| `deep` | `Hex` | `"#102d5b"` | Deep ink. |
+| `paper` | `Hex` | `"#fff5dc"` | Foam and line colour. Also the background for Fans. |
+| `duration` | `number` | `7` or `3.6` | Seconds per loop for Breakers or per print for Fans. Zero skips animation. |
 | `delay` | `number` | `0` | Seconds after it is in view. |
 
 ## InkDrop
@@ -763,7 +764,7 @@ import { bloomBranch, castKomorebi, colorIn, dropInk, dyeShibori, ensoStroke, fl
 const stopPaint = paintIn(document.querySelector("img.enso")!, { sweep: "ring" });
 const stopWrite = paintStrokes(document.querySelector("canvas.kanji")!, svgMarkup, { weight: 0.03 });
 const stopEnso = paintEnso(document.querySelector("canvas.enso")!, { seed: 42 });
-const stopWaves = paintSeigaiha(document.querySelector("canvas.waves")!, { columns: 7 });
+const stopWaves = paintSeigaiha(document.querySelector("canvas.waves")!, { pattern: "fans", columns: 7 });
 const stopFloat = floatInk(document.querySelector("canvas.water")!, { pattern: "rings" });
 const stopSplat = throwSplat(document.querySelector("canvas.splat")!, { seed: 12 });
 // A positioned, one-line element; the image must fill a positioned parent.

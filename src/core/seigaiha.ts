@@ -1,8 +1,10 @@
-import { playCanvas } from "./play.js";
+import { drawBreakers } from "./breakers.js";
+import { loopInView, playCanvas, prefersReducedMotion, type CanvasPainter } from "./play.js";
 import type { Hex } from "./splatShader.js";
 import { fitBuffer } from "./webgl.js";
 
 export interface SeigaihaOptions {
+  readonly pattern?: "breakers" | "fans" | undefined;
   readonly color?: Hex | undefined;
   readonly deep?: Hex | undefined;
   readonly paper?: Hex | undefined;
@@ -19,10 +21,12 @@ export function waveLayout(width: number, height: number, columns: number): { ra
 }
 
 export function paintSeigaiha(canvas: HTMLCanvasElement, options: SeigaihaOptions = {}): () => void {
-  return playCanvas(canvas, () => {
+  const fans = options.pattern === "fans";
+  const duration = Math.max(0, options.duration ?? (fans ? 3.6 : 7));
+  const create = (): CanvasPainter | null => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    const duration = Math.max(0, options.duration ?? 3.6);
+
     return {
       duration,
       draw(seconds) {
@@ -30,6 +34,11 @@ export function paintSeigaiha(canvas: HTMLCanvasElement, options: SeigaihaOption
         const { width, height } = canvas;
         const { radius, rows, across } = waveLayout(width, height, options.columns ?? 5);
         const paper = options.paper ?? "#fff5dc";
+        const progress = duration > 0 ? seconds / duration : 1;
+        if (!fans) {
+          drawBreakers(ctx, { paper, color: options.color ?? "#328693", deep: options.deep ?? "#102d5b" }, progress);
+          return;
+        }
         ctx.fillStyle = paper;
         ctx.fillRect(0, 0, width, height);
         const ink = ctx.createLinearGradient(0, 0, 0, height);
@@ -37,7 +46,6 @@ export function paintSeigaiha(canvas: HTMLCanvasElement, options: SeigaihaOption
         ink.addColorStop(1, options.deep ?? "#102d5b");
         ctx.fillStyle = ink;
         ctx.strokeStyle = paper;
-        const progress = duration > 0 ? seconds / duration : 1;
         for (let row = 0; row <= rows; row++) {
           for (let col = 0; col <= across; col++) {
             const start = 0.4 * row / rows + 0.3 * col / across;
@@ -62,5 +70,7 @@ export function paintSeigaiha(canvas: HTMLCanvasElement, options: SeigaihaOption
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       },
     };
-  }, options.delay);
+  };
+  if (!fans && duration > 0 && !prefersReducedMotion()) return loopInView(canvas, create, options.delay ?? 0);
+  return playCanvas(canvas, create, options.delay);
 }

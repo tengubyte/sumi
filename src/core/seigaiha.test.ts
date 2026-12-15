@@ -1,3 +1,4 @@
+import { wavePhase } from "./breakers";
 import { describe, expect, it } from "vitest";
 import { waveLayout } from "./seigaiha";
 
@@ -15,6 +16,24 @@ describe("waveLayout", () => {
         expect(rows * radius * 0.56).toBeGreaterThanOrEqual(height + radius);
         expect(rows * across).toBeLessThan(1100);
       }
+    }
+  });
+});
+
+describe("breaking waves", () => {
+  it("pitches forward after the crest reaches its highest point", () => {
+    const crest = wavePhase(0, 0);
+    const breaking = wavePhase(0.14, 0);
+    expect(breaking.lift).toBeLessThan(crest.lift);
+    expect(breaking.pitch).toBeGreaterThan(crest.pitch);
+  });
+
+  it("returns each layer to its initial phase after a loop", () => {
+    for (const offset of [0, 0.26, 0.82]) {
+      const start = wavePhase(0, offset);
+      const end = wavePhase(1, offset);
+      expect(end.lift).toBeCloseTo(start.lift);
+      expect(end.pitch).toBeCloseTo(start.pitch);
     }
   });
 });
