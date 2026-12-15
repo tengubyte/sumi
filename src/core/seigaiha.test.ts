@@ -1,4 +1,4 @@
-import { wavePhase } from "./breakers";
+import { current } from "./breakers";
 import { describe, expect, it } from "vitest";
 import { waveLayout } from "./seigaiha";
 
@@ -20,20 +20,18 @@ describe("waveLayout", () => {
   });
 });
 
-describe("breaking waves", () => {
-  it("pitches forward after the crest reaches its highest point", () => {
-    const crest = wavePhase(0, 0);
-    const breaking = wavePhase(0.14, 0);
-    expect(breaking.lift).toBeLessThan(crest.lift);
-    expect(breaking.pitch).toBeGreaterThan(crest.pitch);
+describe("moving water", () => {
+  it("joins the start and end of each current without a jump", () => {
+    for (let row = 0; row < 6; row++) {
+      for (const x of [0, 217, 400, 800]) {
+        const phase = row * 2.23;
+        expect(current(x, phase, row)).toBeCloseTo(current(x, phase + 2 * Math.PI, row));
+      }
+    }
   });
 
-  it("returns each layer to its initial phase after a loop", () => {
-    for (const offset of [0, 0.26, 0.82]) {
-      const start = wavePhase(0, offset);
-      const end = wavePhase(1, offset);
-      expect(end.lift).toBeCloseTo(start.lift);
-      expect(end.pitch).toBeCloseTo(start.pitch);
-    }
+  it("changes the contour across the sheet during the cycle", () => {
+    const change = (x: number): number => current(x, Math.PI / 2, 0) - current(x, 0, 0);
+    expect(change(80)).not.toBeCloseTo(change(451));
   });
 });

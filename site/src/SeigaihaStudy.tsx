@@ -3,7 +3,7 @@ import { useState, type JSX } from "react";
 import { Choice, Code, Study, useReplay } from "./parts";
 
 const INKS = {
-  sea: { color: "#328693", deep: "#102d5b" },
+  sea: { color: "#2687ae", deep: "#0e365b" },
   night: { color: "#3e5579", deep: "#101a2b" },
   rust: { color: "#d45a36", deep: "#741e25" },
 } as const;
@@ -17,13 +17,13 @@ export function SeigaihaStudy(): JSX.Element {
     <Study
       id="seigaiha"
       kanji="波"
-      title="Watch a wave break"
+      title="Follow the tide"
       what="Seigaiha"
       stage={<Seigaiha key={run} {...palette} pattern={pattern} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />}
     >
       <p>
-        Follow the pale lines up the face of a wave. The crest leans forward as it rises,
-        then folds over and scatters spray. Each swell moves at a different point in the cycle.
+        Broad bands of indigo rise and fall beneath curling white crests. Fine lines run along
+        the current, narrowing as they reach the foam.
       </p>
       <p>Choose Fans for the traditional seigaiha (青海波) pattern of overlapping arcs.</p>
       <div className="controls">

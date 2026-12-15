@@ -251,16 +251,16 @@ import { Seigaiha } from "@tengubyte/sumi";
 <Seigaiha pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-Breakers draws curling waves in layers of ink. The lip tips forward just after the swell peaks, with spray following the crest. The loop pauses off screen. Fans draws the traditional seigaiha (青海波) pattern once. Both use Canvas 2D and show a still print with reduced motion.
+Breakers draws a moving sea of tapered ink bands and curling foam. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `pattern` | `"breakers" \| "fans"` | `"breakers"` | Rolling surf or staggered arcs. |
 | `columns` | `number` | `5` | Fans only. Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
-| `color` | `Hex` | `"#328693"` | Surface ink. |
-| `deep` | `Hex` | `"#102d5b"` | Deep ink. |
+| `color` | `Hex` | `"#2687ae"` | Surface ink. |
+| `deep` | `Hex` | `"#0e365b"` | Deep ink. |
 | `paper` | `Hex` | `"#fff5dc"` | Foam and line colour. Also the background for Fans. |
-| `duration` | `number` | `7` or `3.6` | Seconds per loop for Breakers or per print for Fans. Zero skips animation. |
+| `duration` | `number` | `8` or `3.6` | Seconds per loop for Breakers or per print for Fans. Zero skips animation. |
 | `delay` | `number` | `0` | Seconds after it is in view. |
 
 ## InkDrop

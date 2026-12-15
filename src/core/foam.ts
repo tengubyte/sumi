@@ -1,102 +1,41 @@
-import type { Hex } from "./splatShader.js";
+// Hand-drawn crest profiles. The open curls leave room for the ink underneath.
+const plume = "M-202 46 C-91 48 -89 -53 -7 -69 C37 -78 70 -53 71 -27 C72 -6 53 5 41 -7 C34 -15 40 -27 49 -22 C39 -24 44 -9 54 -17 C67 -31 42 -55 17 -42 C-16 -25 1 12 29 5 C14 22 -12 12 -17 -1 C-25 -22 -9 -37 -3 -43 C-41 -33 -45 15 -22 24 C-34 25 -50 23 -55 6 C-68 15 -57 31 -48 30 C-64 43 -92 29 -82 7 C-110 45 -160 53 -202 46Z";
+const cloud = "M-154 34 Q-97 36 -77 2 C-90 -13 -68 -33 -53 -26 C-57 -46 -30 -58 -17 -47 C-13 -76 41 -77 41 -46 C74 -52 82 -13 59 -4 C41 3 29 -18 41 -24 C35 -12 56 -8 55 -24 C54 -41 25 -37 20 -18 C16 -1 34 15 48 11 C35 31 -5 18 -7 -5 C-12 -36 15 -39 12 -50 C-20 -38 -30 -8 -22 9 C-38 7 -45 -7 -40 -19 C-52 -13 -58 4 -41 20 C-56 28 -68 17 -68 11 Q-87 44 -154 34Z";
 
-export interface Inks {
-  color: Hex;
-  deep: Hex;
-  paper: Hex;
-}
+const spill = "M-156 45 Q-104 31 -78 -6 Q-85 -17 -68 -24 C-76 -39 -54 -56 -42 -43 C-30 -79 19 -72 18 -50 C38 -60 52 -43 50 -34 C78 -37 84 2 65 13 Q75 -12 51 -10 C35 -6 58 5 47 23 C31 6 11 8 5 -13 C0 -30 14 -36 4 -41 C-19 -39 -20 -8 -3 8 Q-30 -7 -37 11 Q-30 -17 -47 -11 Q-56 -7 -54 7 Q-58 29 -100 29 Q-92 30 -84 37Z";
 
-type Brush = CanvasRenderingContext2D;
-
-export function noise(i: number): number {
-  const n = Math.sin(i * 73.13 + 1.7) * 43758.545;
-  return n - Math.floor(n);
-}
-
-const tau = 2 * Math.PI;
-interface Crest {
-  h: number;
-  reach: number;
-  fall: number;
-  phase: number;
-  curl: number;
-  seed: number;
-  time: number;
-}
-
-function jets(ctx: Brush, deep: Hex, crest: Crest): void {
-  const { reach, fall, curl, phase, seed } = crest;
-  const count = Math.ceil(curl * 0.36);
-  for (let i = 0; i < count; i++) {
-    const f = i / count;
-    const n = noise(i + 82 * seed);
-    const u = 1 - f;
-    const x = 3 * u * u * f * reach * 0.73 + 3 * u * f * f * (reach + 12) + f ** 3 * reach;
-    const y = (1.62 * u * f * f + f ** 3) * fall;
-    const r = (0.042 + 0.079 * n) * curl * (0.74 + 0.26 * Math.sin(phase + i));
-    froth(ctx, x, y, r);
-    if (i % 3 !== 0) continue;
-    const length = r * (2.5 + 3 * noise(i + 34));
-    const angle = f * 2 - 0.77 + n * 0.48 + Math.sin(phase + i) * 0.25;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle + 0.37 * Math.sin(i * 22));
-    ctx.scale(length, length);
-    ctx.beginPath();
-    ctx.moveTo(-0.28, 0.08);
-    ctx.bezierCurveTo(0.1, -0.61, 0.94, -0.43, 1, 0.18);
-    ctx.bezierCurveTo(0.74, -0.18, 0.51, -0.07, 0.37, 0.04);
-    ctx.quadraticCurveTo(0.76, 0, 0.72, 0.47);
-    ctx.quadraticCurveTo(0.51, 0.1, 0.04, 0.34);
-    ctx.strokeStyle = deep;
-    ctx.lineWidth = 1.6 / length;
-    ctx.stroke();
-    ctx.fill();
-    ctx.restore();
-  }
-}
-
-function froth(ctx: Brush, x: number, y: number, r: number): void {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, tau);
-    ctx.fill();
-}
-
-export function drawFoam(ctx: Brush, { paper, deep }: Inks, crest: Crest): void {
-  const { h, seed, time, reach, fall, curl } = crest;
-  // Froth runs along the upper contour and divides into smaller jets.
-  ctx.fillStyle = paper;
-  ctx.strokeStyle = paper;
-  ctx.lineCap = "round";
-  jets(ctx, deep, crest);
-  for (let i = 0; i < 80; i++) {
-    const u = i / 80;
-    const x = -u * 166;
-    const y = u * u * h * 0.48;
-    const r = (1 - u) * (5 + 13 * noise(seed + i));
-    froth(ctx, x, y, r);
-    if (i % 6 === 0) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x - r * 2, y - r, x - r * 3, y + r * 3);
-      ctx.quadraticCurveTo(x - r * 1.5, y, x, y + r);
-      ctx.fill();
-    }
-  }
-  for (let i = 0; i < 160; i++) {
-    const n = noise(i + seed);
-    const flight = (time * 2 + noise(i + 523)) % 1;
-    const x = (n * 1.65 - 0.65) * reach;
-    const y = x < 0 ? x * x / 460 : fall * n ** 7;
-    const a = flight * (1 - flight);
-    const size = (0.6 + 3 * noise(i + 721) ** 3) * a * 4;
-    froth(ctx, x + flight * (n - 0.4) * curl, y - a * curl * (0.65 + noise(i + 63) * 2.3), size);
-  }
+export function foam(ctx: CanvasRenderingContext2D, angle: number, variant: number, paper: string, deep: string): void {
+  ctx.save();
+  ctx.rotate(0.06 * Math.sin(angle));
+  ctx.transform(1, 0, -0.23 * Math.cos(angle), 1 + 0.16 * Math.sin(angle), 0, 0);
   ctx.fillStyle = deep;
-  for (let i = 0; i < 115; i++) {
-    const f = noise(i + 71);
-    const x = f * reach;
-    const y = (0.07 + 0.28 * noise(i + 981)) * curl + f ** 3 * fall * 0.59;
-    froth(ctx, x, y, 0.5 + noise(i) ** 3 * 2.6);
+  ctx.fill(new Path2D("M-135 59 Q-66 24 -51 -23 Q-16 -69 33 -52 Q9 -42 0 -19 C-13 28 47 49 88 35 Q57 51 11 40 Q-62 18 -135 59Z"));
+  ctx.fillStyle = paper;
+  ctx.strokeStyle = deep;
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 2.4;
+  const cap = new Path2D(variant === 2 ? plume : variant === 4 ? spill : cloud);
+  ctx.fill(cap);
+  ctx.stroke(cap);
+  if (variant === 2) ctx.fill(new Path2D("M-136 62 Q-79 28 -24 37 C8 42 27 57 66 49 C12 72 -29 19 -136 62Z"));
+  ctx.fill(new Path2D("M-92 36 C-12 -4 21 51 65 38 C38 58 7 11 -92 36Z"));
+  ctx.fillStyle = deep;
+  if (variant === 2) ctx.fill(new Path2D("M-101 20 Q-57 -32 -20 -45 Q-53 -26 -66 0 Q-67 -5 -65 -9Z"));
+  ctx.fillStyle = paper;
+  ctx.lineWidth = 0.8;
+  for (const [x, y, r] of [[-78, 4, 6], [-55, -13, 4], [-38, -39, 7], [-23, -51, 4], [25, -65, 4]] as const) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
   }
+  for (let i = 0; i < 11; i++) {
+    const t = (angle / (2 * Math.PI) + 2 + i * 0.382) % 1;
+    const x = -76 + i * 12 + 54 * t;
+    const y = -24 - 39 * Math.sin(i * 0.22) - (142 + 73 * Math.cos(i * 3)) * t * (1 - t);
+    ctx.beginPath();
+    ctx.arc(x, y, (2.3 + i % 4) * Math.sin(Math.PI * t), 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
 }
