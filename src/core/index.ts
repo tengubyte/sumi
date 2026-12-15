@@ -2,6 +2,7 @@ export type { Sweep } from "./brushShader.js";
 export { ensoArt, paintEnso, type EnsoOptions } from "./enso.js";
 export { joHaKyu } from "./ease.js";
 export { inkFlick, type FlickOptions } from "./flick.js";
+export { paintSeigaiha, type SeigaihaOptions } from "./seigaiha.js";
 export { floatInk, type FloatOptions } from "./floatInk.js";
 export { ensoStroke, fudePad, type FudeOptions, type FudePad, type FudeStroke } from "./fude.js";
 export { hakeIn, paintHake, type HakeCutOptions, type HakeOptions, type HakeStrokeOptions } from "./hake.js";

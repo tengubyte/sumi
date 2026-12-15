@@ -16,6 +16,7 @@ Sumi (墨) is the ink of Japanese brush painting. Made by [TenguByte](https://te
 | [Enso](#enso) | Draws an ensō from a seed | [ensō](https://sumi.tengubyte.io/effects#enso) |
 | [Fude](#fude) | A sumi brush the visitor draws with | [draw](https://sumi.tengubyte.io/effects#fude) |
 | [Suminagashi](#suminagashi) | Floats ink on water | [water](https://sumi.tengubyte.io/effects#float) |
+| [Seigaiha](#seigaiha) | Prints rows of overlapping waves | [water](https://sumi.tengubyte.io/effects#seigaiha) |
 | [InkDrop](#inkdrop) | Drops ink into still water, or onto paper seen from above | [drop](https://sumi.tengubyte.io/effects#drop) |
 | [InkWipe](#inkwipe) | Brings an image in under ink | [image](https://sumi.tengubyte.io/effects#wipe) |
 | [inkTransition](#inktransition) | Changes the page under ink | [page](https://sumi.tengubyte.io/effects#transition) |
@@ -240,6 +241,25 @@ Drops of ink and a clear wetting solution land on one spot in turn, each pushing
 | `ops` | `MarbleOp[]` | | Your own drops, ring systems, tines, waves and vortices instead. Positions in tray heights. |
 | `color` | `` `#${string}` `` | `"#161314"` | The ink. Pale rings are the same ink, thinner. |
 | `accent` | `` `#${string}` `` | `"#d8001a"` | The one accent ring. |
+| `delay` | `number` | `0` | Seconds after it is in view. |
+
+## Seigaiha
+
+```tsx
+import { Seigaiha } from "@tengubyte/sumi";
+
+<Seigaiha columns={5} style={{ width: 480, aspectRatio: "4 / 3" }} />
+```
+
+Four nested arcs form each crest in the Japanese wave pattern 青海波. Rows grow diagonally across the paper and settle into a still print. Canvas 2D redraws the pattern on resize. Reduced motion shows the finished print immediately.
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `columns` | `number` | `5` | Wave diameters across, rounded to 2–16. Tall canvases use fewer columns. |
+| `color` | `Hex` | `"#328693"` | Ink at the top. |
+| `deep` | `Hex` | `"#102d5b"` | Ink at the bottom. |
+| `paper` | `Hex` | `"#fff5dc"` | Background and crest lines. |
+| `duration` | `number` | `3.6` | Seconds to fill the print. Zero skips animation. |
 | `delay` | `number` | `0` | Seconds after it is in view. |
 
 ## InkDrop
@@ -737,12 +757,13 @@ Sparks are light, so set it on a dark page. It runs while the canvas is on scree
 ## Without React
 
 ```ts
-import { bloomBranch, castKomorebi, colorIn, dropInk, dyeShibori, ensoStroke, floatInk, focusLines, fudePad, hakeIn, inkFlick, inkTrail, inkTransition, kasumiTransition, kindleFire, lightSenko, mendIn, paintEnso, paintHake, paintIn, paintKasumi, paintMark, paintSansui, paintStrokes, pressSeal, riseEmbers, slashIn, slashText, strikeKanji, tearBand, tearIn, throwSplat, wipeIn } from "@tengubyte/sumi/core";
+import { bloomBranch, castKomorebi, colorIn, dropInk, dyeShibori, ensoStroke, floatInk, focusLines, fudePad, hakeIn, inkFlick, inkTrail, inkTransition, kasumiTransition, kindleFire, lightSenko, mendIn, paintEnso, paintHake, paintIn, paintKasumi, paintMark, paintSansui, paintSeigaiha, paintStrokes, pressSeal, riseEmbers, slashIn, slashText, strikeKanji, tearBand, tearIn, throwSplat, wipeIn } from "@tengubyte/sumi/core";
 
 // The image must fill a positioned parent; the brush draws on a canvas laid over it.
 const stopPaint = paintIn(document.querySelector("img.enso")!, { sweep: "ring" });
 const stopWrite = paintStrokes(document.querySelector("canvas.kanji")!, svgMarkup, { weight: 0.03 });
 const stopEnso = paintEnso(document.querySelector("canvas.enso")!, { seed: 42 });
+const stopWaves = paintSeigaiha(document.querySelector("canvas.waves")!, { columns: 7 });
 const stopFloat = floatInk(document.querySelector("canvas.water")!, { pattern: "rings" });
 const stopSplat = throwSplat(document.querySelector("canvas.splat")!, { seed: 12 });
 // A positioned, one-line element; the image must fill a positioned parent.

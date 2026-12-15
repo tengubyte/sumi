@@ -21,6 +21,7 @@ export { Kintsugi, type KintsugiProps } from "./react/Kintsugi.js";
 export { Komorebi, type KomorebiProps } from "./react/Komorebi.js";
 export { Nijimi, type NijimiProps } from "./react/Nijimi.js";
 export { Sansui, type SansuiProps } from "./react/Sansui.js";
+export { Seigaiha, type SeigaihaProps } from "./react/Seigaiha.js";
 export { SenkoHanabi, type SenkoHanabiProps } from "./react/SenkoHanabi.js";
 export { Shibori, type ShiboriProps } from "./react/Shibori.js";
 export { Shuchusen, type ShuchusenProps } from "./react/Shuchusen.js";

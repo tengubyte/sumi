@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { waveLayout } from "./seigaiha";
+
+describe("waveLayout", () => {
+  it("fits the requested number of wave diameters across the print", () => {
+    expect(waveLayout(640, 480, 5).radius).toBe(64);
+    expect(waveLayout(640, 480, 10).radius).toBe(32);
+  });
+
+  it("covers the edges and bounds the number of waves on tall or narrow surfaces", () => {
+    for (const [width, height] of [[100, 4000], [4000, 100], [0, 0], [640, 480]] as const) {
+      for (const columns of [0, 5, 1000, NaN]) {
+        const { radius, rows, across } = waveLayout(width, height, columns);
+        expect((2 * across - 1) * radius).toBeGreaterThanOrEqual(width);
+        expect(rows * radius * 0.56).toBeGreaterThanOrEqual(height + radius);
+        expect(rows * across).toBeLessThan(1100);
+      }
+    }
+  });
+});

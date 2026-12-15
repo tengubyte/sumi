@@ -19,6 +19,7 @@ import { MarkStudy } from "./MarkStudy";
 import { NijimiStudy } from "./NijimiStudy";
 import { BandStudy, RingStudy } from "./Reveals";
 import { SansuiStudy } from "./SansuiStudy";
+import { SeigaihaStudy } from "./SeigaihaStudy";
 import { SenkoStudy } from "./SenkoStudy";
 import { ShiboriStudy } from "./ShiboriStudy";
 import { SplatStudy } from "./SplatStudy";
@@ -47,6 +48,7 @@ export const BODIES: Readonly<Record<string, Body>> = {
   enso: (dark) => <EnsoStudy dark={dark} />,
   fude: (dark) => <FudeStudy dark={dark} />,
   suminagashi: () => <FloatStudy />,
+  seigaiha: () => <SeigaihaStudy />,
   "ink-drop": (dark) => <DropStudy dark={dark} />,
   "ink-wipe": (dark) => <WipeStudy dark={dark} />,
   "ink-transition": (dark) => <TransitionStudy dark={dark} />,
