@@ -15,35 +15,33 @@ export function noise(i: number): number {
 
 const tau = Math.PI * 2;
 
-// Both edges of each ribbon use the same family of curves. Changing the
-// spacing along a curve tapers the cut towards the trough.
-export function current(x: number, phase: number, row: number): number {
-  return Math.sin(x * 0.011 + phase) * (49 + 17 * Math.cos(row * 3.1))
-    + 21 * Math.sin(x * 0.018 - phase + row * 1.27);
+// Travel by whole wavelengths per loop. Neighbouring copies meet off the crest.
+export function swell(time: number, row: number): { centre: number; period: number; phase: number; width: number } {
+  const period = [610, 810, 893, 706, 840, 740][row] ?? 800;
+  const origin = [550, 204, 285, 689, 579, 433][row] ?? 0;
+  const width = [95, 82, 161, 88, 125, 80][row] ?? 100;
+  const phase = tau * (time * (row === 1 ? 3 : 2) + row * 0.317 - 0.63 + (row === 4 ? 0.16 : 0));
+  const x = origin + time * period + 14 * Math.sin(phase);
+  return { centre: x - period * Math.floor(x / period), period, phase, width };
 }
 
 function tide(ctx: CanvasRenderingContext2D, inks: Inks, time: number, row: number): void {
-  const phase = time * tau + row * 2.23;
+  const { centre, period, phase, width } = swell(time, row);
   const flip = row === 1 || row === 4;
-  const base = row * 128 + 16;
-  const crest = [550, 204, 285, 689, 579, 433][row] ?? 0;
-  const width = [95, 82, 161, 88, 125, 80][row] ?? 100;
-  const centre = crest + 36 * Math.sin(phase);
-  const height = width * (0.7 + 0.14 * Math.cos(phase));
+  const height = width * (0.56 + 0.29 * Math.cos(phase));
   ctx.save();
-  ctx.translate(flip ? 800 : 0, base);
+  ctx.translate(flip ? 800 : 0, row * 128 + 16);
   ctx.scale(flip ? -1 : 1, 1);
-  const y = (x: number, d: number): number => {
-    const swell = current(x, phase, row);
-    const u = (x - centre + d * 48) / width;
-    const peak = Math.exp(-1.36 * u * u);
-    return swell * (0.77 - 0.65 * peak) - height * peak + d * (179 + 24 * Math.sin(x / 85 + phase));
-  };
-  const point = (x: number, d: number): void => {
-    ctx.lineTo(x, y(x, d));
+  const y = (x: number, depth: number): number => {
+    const offset = (x - centre + depth * 47) / period;
+    const u = Math.sin(Math.PI * offset) * period / (Math.PI * width);
+    const peak = Math.exp(-1.6 * u * u);
+    const long = 34 * Math.sin(tau * offset * 2 + row * 0.67);
+    const short = 18 * Math.sin(0.018 * x - tau * time * 3 + row * 1.27);
+    return (long + short) * (1 - peak) - height * peak + depth * (179 + 24 * Math.sin(x / 85 - tau * time * 2));
   };
   ctx.beginPath();
-  for (let x = -4; x <= 804; x += 4) point(x, 0);
+  for (let x = -4; x <= 804; x += 4) ctx.lineTo(x, y(x, 0));
   ctx.lineTo(804, 900);
   ctx.lineTo(-4, 900);
   ctx.fillStyle = inks.deep;
@@ -53,25 +51,48 @@ function tide(ctx: CanvasRenderingContext2D, inks: Inks, time: number, row: numb
   ctx.stroke();
   ctx.save();
   ctx.clip();
+  ribbons(ctx, inks, y, time, row);
+  ctx.restore();
+  if (row === 1 || row === 2 || row === 4) {
+    for (let x = centre - period; x < 800 + width * 2.5; x += period) {
+      if (x < -width * 2) continue;
+      ctx.save();
+      ctx.translate(x, y(x, 0));
+      ctx.scale(width / 105, width / 105);
+      foam(ctx, phase, row, inks.paper, inks.deep);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function ribbons(ctx: CanvasRenderingContext2D, inks: Inks, y: (x: number, depth: number) => number, time: number, row: number): void {
+  // Sample the surface and the deeper current once per column. All ribbon
+  // edges interpolate between them, keeping neighbouring cuts in order.
+  const surface = new Float32Array(203);
+  const spacing = new Float32Array(surface.length);
+  for (let j = 0; j < surface.length; j++) {
+    const x = 4 * j - 4;
+    const top = y(x, 0);
+    surface[j] = top;
+    spacing[j] = y(x, 1) - top;
+  }
   const cuts = [0.012, 0.05, 0.084, 0.143, 0.214, 0.32, 0.46, 0.56, 0.67, 0.79, 0.92, 1.07, 1.23, 1.43];
   cuts.forEach((d, i) => {
     ctx.beginPath();
-    for (let x = -4; x <= 804; x += 4) point(x, d);
+    for (let j = 0; j < surface.length; j++) {
+      ctx.lineTo(4 * j - 4, (surface[j] ?? 0) + d * (spacing[j] ?? 0));
+    }
     const wide = i === 2 || i === 5 || i === 9;
     const thickness = wide ? 0.108 : 0.019 + 0.019 * noise(i + row);
-    for (let x = 804; x >= -4; x -= 4) {
-      point(x, d + thickness * (0.69 + 0.41 * Math.cos(x * 0.015 - 2 * phase + i)));
+    for (let j = surface.length - 1; j >= 0; j--) {
+      const x = 4 * j - 4;
+      const taper = 0.69 + 0.41 * Math.cos(x * 0.015 - 3 * tau * time + i);
+      ctx.lineTo(x, (surface[j] ?? 0) + (d + thickness * taper) * (spacing[j] ?? 0));
     }
     ctx.fillStyle = wide || i % 3 === 1 ? inks.color : inks.paper;
     ctx.fill();
   });
-  ctx.restore();
-  if (row > 0 && row < 5 && row !== 3) {
-    ctx.translate(centre, y(centre, 0) + 10);
-    ctx.scale(width / 105, width / 105);
-    foam(ctx, phase, row, inks.paper, inks.deep);
-  }
-  ctx.restore();
 }
 
 export function drawBreakers(ctx: CanvasRenderingContext2D, inks: Inks, time: number): void {

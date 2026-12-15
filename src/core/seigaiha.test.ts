@@ -1,4 +1,5 @@
-import { current } from "./breakers";
+import { lipMotion } from "./foam";
+import { swell } from "./breakers";
 import { describe, expect, it } from "vitest";
 import { waveLayout } from "./seigaiha";
 
@@ -21,17 +22,35 @@ describe("waveLayout", () => {
 });
 
 describe("moving water", () => {
-  it("joins the start and end of each current without a jump", () => {
+  it("advances each crest through a wavelength without reversing or pausing", () => {
     for (let row = 0; row < 6; row++) {
-      for (const x of [0, 217, 400, 800]) {
-        const phase = row * 2.23;
-        expect(current(x, phase, row)).toBeCloseTo(current(x, phase + 2 * Math.PI, row));
+      const start = swell(0, row);
+      let previous = start.centre;
+      let distance = 0;
+      for (let frame = 1; frame <= 240; frame++) {
+        const { centre, period } = swell(frame / 240, row);
+        const step = (centre - previous + period) % period;
+        expect(step).toBeGreaterThan(1);
+        expect(step).toBeLessThan(6);
+        distance += step;
+        previous = centre;
       }
+      expect(distance).toBeCloseTo(start.period);
+      expect(previous).toBeCloseTo(start.centre);
+      const end = lipMotion(swell(1, row).phase);
+      const first = lipMotion(start.phase);
+      for (const key of ["lift", "reach", "fold", "wash"] as const) expect(end[key]).toBeCloseTo(first[key]);
     }
   });
 
-  it("changes the contour across the sheet during the cycle", () => {
-    const change = (x: number): number => current(x, Math.PI / 2, 0) - current(x, 0, 0);
-    expect(change(80)).not.toBeCloseTo(change(451));
+  it("extends the lip after the peak and releases foam after the curl", () => {
+    const rise = lipMotion(0);
+    const pitch = lipMotion(0.78);
+    const curl = lipMotion(1.38);
+    const splash = lipMotion(2.36);
+    expect(rise.lift).toBeGreaterThan(pitch.lift);
+    expect(pitch.reach).toBeGreaterThan(rise.reach);
+    expect(curl.fold).toBeGreaterThan(pitch.fold);
+    expect(splash.wash).toBeGreaterThan(curl.wash);
   });
 });

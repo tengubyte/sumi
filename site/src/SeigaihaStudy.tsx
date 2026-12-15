@@ -22,8 +22,8 @@ export function SeigaihaStudy(): JSX.Element {
       stage={<Seigaiha key={run} {...palette} pattern={pattern} style={{ display: "block", width: "100%", aspectRatio: "4 / 3" }} />}
     >
       <p>
-        Broad bands of indigo rise and fall beneath curling white crests. Fine lines run along
-        the current, narrowing as they reach the foam.
+        Follow the largest crest as it travels to the right. The white lip reaches ahead of
+        the rising indigo, curls inward and breaks into a trail of foam.
       </p>
       <p>Choose Fans for the traditional seigaiha (青海波) pattern of overlapping arcs.</p>
       <div className="controls">

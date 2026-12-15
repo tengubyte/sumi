@@ -251,7 +251,7 @@ import { Seigaiha } from "@tengubyte/sumi";
 <Seigaiha pattern="breakers" style={{ width: 480, aspectRatio: "4 / 3" }} />
 ```
 
-Breakers draws a moving sea of tapered ink bands and curling foam. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
+In Breakers each crest travels one wavelength per loop. Its lip rises, pitches forward, curls and sheds foam as the swell recedes. The loop pauses off screen. Fans reveals the traditional seigaiha (青海波) pattern with a single wash. Both use Canvas 2D and show a still print with reduced motion.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
